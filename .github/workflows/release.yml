@@ -16,17 +16,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: macOS Apple Silicon
+          # un solo Mac per entrambe le architetture: Intel viene compilata in cross da Apple Silicon
+          # (evita di dipendere da due runner macOS liberi nello stesso momento)
+          - name: macOS (Apple Silicon + Intel)
             os: macos-latest
             target: aarch64-apple-darwin
-            ffmpeg: darwin-arm64
-          - name: macOS Intel
-            os: macos-latest
-            target: x86_64-apple-darwin
-            ffmpeg: darwin-x64
+            target2: x86_64-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            ffmpeg: darwin-arm64 darwin-x64
           - name: Windows x64
             os: windows-latest
             target: x86_64-pc-windows-msvc
+            target2: ''
+            rust_targets: x86_64-pc-windows-msvc
             ffmpeg: win32-x64
     runs-on: ${{ matrix.os }}
     env:
@@ -43,7 +45,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.rust_targets }}
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -123,6 +125,27 @@ jobs:
           prerelease: false
           includeUpdaterJson: ${{ env.HAS_UPDATER_KEY == 'true' }}
           args: --target ${{ matrix.target }}
+
+      - name: Build e pubblicazione (seconda architettura)
+        if: matrix.target2 != ''
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # firma degli aggiornamenti (obbligatoria): chiave generata con `npx tauri signer generate`
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: DJI Sphere Studio v__VERSION__
+          releaseBody: |
+            Vedi [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
+
+            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel).
+            **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: ${{ env.HAS_UPDATER_KEY == 'true' }}
+          args: --target ${{ matrix.target2 }}
 
       - name: Versione portabile Windows
         if: runner.os == 'Windows'
