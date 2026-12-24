@@ -36,7 +36,7 @@ for T in "${TARGETS[@]}"; do rustup target add "$T" >/dev/null; done
 node scripts/fetch-ffmpeg.mjs darwin-arm64 darwin-x64
 
 for T in "${TARGETS[@]}"; do
-  echo "▶ Compilazione $T…"
+  echo "▶ Compilazione ${T}…"
   npx tauri build --target "$T" --bundles app
 done
 bash scripts/make-dmg.sh
