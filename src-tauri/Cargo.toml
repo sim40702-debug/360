@@ -1,0 +1,69 @@
+[package]
+name = "dji-sphere-studio"
+version = "0.1.0"
+description = "DJI Sphere Studio - panorami 360° per droni DJI"
+authors = ["DJI Sphere Studio"]
+license = "MIT"
+edition = "2021"
+default-run = "dji-sphere-studio"
+
+[lib]
+name = "sphere_studio"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "dji-sphere-studio"
+path = "src/main.rs"
+
+[[bin]]
+name = "gen_testdata"
+path = "src/bin/gen_testdata.rs"
+required-features = ["devtools"]
+
+[features]
+devtools = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+rayon = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "tiff", "rayon"] }
+jpeg-encoder = { version = "0.6", features = ["simd"] }
+png = "0.17"
+tiff = "0.9"
+kamadak-exif = "0.6"
+rusqlite = { version = "0.32", features = ["bundled"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+walkdir = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+base64 = "0.22"
+once_cell = "1"
+parking_lot = "0.12"
+percent-encoding = "2"
+trash = "5"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

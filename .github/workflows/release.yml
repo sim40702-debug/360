@@ -1,0 +1,130 @@
+name: Release
+
+# Si avvia con il push di un tag vX.Y.Z (es. `npm run release -- 0.1.0`), oppure manualmente.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS Apple Silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            ffmpeg: darwin-arm64
+          - name: macOS Intel
+            os: macos-latest
+            target: x86_64-apple-darwin
+            ffmpeg: darwin-x64
+          - name: Windows x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ffmpeg: win32-x64
+    runs-on: ${{ matrix.os }}
+    env:
+      HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+      HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
+
+      - run: npm ci
+
+      - name: ffmpeg (sidecar)
+        run: node scripts/fetch-ffmpeg.mjs ${{ matrix.ffmpeg }}
+
+      - name: Endpoint degli aggiornamenti per questo repository
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs"); const f = "src-tauri/tauri.conf.json";
+            const c = JSON.parse(fs.readFileSync(f, "utf8"));
+            c.plugins.updater.endpoints = ["https://github.com/${{ github.repository }}/releases/latest/download/latest.json"];
+            fs.writeFileSync(f, JSON.stringify(c, null, 2));'
+
+      - name: Importa il certificato Apple (facoltativo)
+        if: runner.os == 'macOS' && env.HAS_APPLE_CERT == 'true'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          echo "$APPLE_CERTIFICATE" | base64 --decode > cert.p12
+          security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          security set-keychain-settings -t 3600 -u build.keychain
+          security import cert.p12 -k build.keychain -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" build.keychain
+          rm cert.p12
+          ID=$(security find-identity -v -p codesigning build.keychain | grep "Developer ID Application" | head -1 | sed -E 's/.*"(.*)"/\1/')
+          echo "APPLE_SIGNING_IDENTITY=$ID" >> "$GITHUB_ENV"
+
+      - name: Credenziali di notarizzazione Apple (facoltative)
+        if: runner.os == 'macOS' && env.HAS_APPLE_CERT == 'true' && env.HAS_NOTARY == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          echo "APPLE_ID=$APPLE_ID" >> "$GITHUB_ENV"
+          echo "APPLE_PASSWORD=$APPLE_PASSWORD" >> "$GITHUB_ENV"
+          echo "APPLE_TEAM_ID=$APPLE_TEAM_ID" >> "$GITHUB_ENV"
+
+      - name: Build e pubblicazione nella release (bozza)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # firma degli aggiornamenti (obbligatoria): chiave generata con `npx tauri signer generate`
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: DJI Sphere Studio v__VERSION__
+          releaseBody: |
+            Vedi [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
+
+            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel).
+            **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          args: --target ${{ matrix.target }}
+
+      - name: Versione portabile Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          $rel = "src-tauri/target/${{ matrix.target }}/release"
+          $dir = "portable/DJI Sphere Studio"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item "$rel/dji-sphere-studio.exe" "$dir/DJI Sphere Studio.exe"
+          Copy-Item "$rel/ffmpeg.exe" "$dir/ffmpeg.exe"
+          Set-Content "$dir/LEGGIMI.txt" "DJI Sphere Studio $version - versione portabile.`r`nAvvia 'DJI Sphere Studio.exe'. Tieni ffmpeg.exe nella stessa cartella (serve per i video MP4 360).`r`nRichiede Microsoft Edge WebView2 (incluso in Windows 10/11 aggiornati)."
+          $zip = "DJI.Sphere.Studio_${version}_x64_portable.zip"
+          Compress-Archive -Path "portable/DJI Sphere Studio" -DestinationPath $zip -Force
+          gh release upload "v$version" $zip --clobber

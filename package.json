@@ -1,0 +1,54 @@
+{
+  "name": "dji-sphere-studio",
+  "productName": "DJI Sphere Studio",
+  "version": "0.1.0",
+  "description": "Gestione, assemblaggio, visualizzazione ed esportazione di panorami 360° DJI",
+  "author": "DJI Sphere Studio",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build:web": "npm run build:viewer && vite build",
+    "dev:web": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run && cargo test --manifest-path src-tauri/Cargo.toml --release",
+    "test:web": "vitest run",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --release",
+    "testdata": "cargo run --release --manifest-path src-tauri/Cargo.toml --features devtools --bin gen_testdata -- testdata",
+    "ffmpeg:fetch": "node scripts/fetch-ffmpeg.mjs",
+    "tauri": "tauri",
+    "dist:mac": "tauri build --target aarch64-apple-darwin && tauri build --target x86_64-apple-darwin",
+    "dist:win": "tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc",
+    "build:viewer": "vite build -c vite.viewer.config.ts",
+    "ui:mock": "vite -c tests/ui/vite.mock.config.ts",
+    "release": "node scripts/release.mjs",
+    "dist:dmg": "bash scripts/make-dmg.sh"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true,
+    "fsevents@2.3.3": true
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1"
+  },
+  "type": "module"
+}

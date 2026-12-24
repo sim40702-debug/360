@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Dipendenze npm
+        run: npm ci
+
+      - name: ffmpeg (sidecar)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then node scripts/fetch-ffmpeg.mjs win32-x64; else node scripts/fetch-ffmpeg.mjs darwin-arm64; fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build frontend e visualizzatore autonomo
+        run: npm run build:web
+
+      - name: Test frontend
+        run: npm run test:web
+
+      - name: Test Rust (stitching, metadati, esportazione)
+        run: cargo test --release --manifest-path src-tauri/Cargo.toml

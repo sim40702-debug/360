@@ -1,0 +1,140 @@
+# DJI Sphere Studio
+
+Applicazione desktop per **macOS** e **Windows** per importare, assemblare, esplorare ed esportare le fotografie panoramiche sferiche 360° dei droni DJI, ottimizzata per **DJI Mini 4 Pro**.
+
+Funziona **completamente offline**: niente account, niente cloud, nessun caricamento e nessuna raccolta di dati. Gli originali non vengono mai modificati.
+
+> DJI è un marchio di SZ DJI Technology Co., Ltd. Questo progetto è indipendente e non è affiliato a DJI.
+
+---
+
+## Funzioni
+
+| Area | Cosa fa |
+|---|---|
+| **Importa fotografie** | JPG, JPEG, TIFF, PNG; panorami equirettangolari 2:1 o ritagliati (XMP GPano); cartelle con gli scatti originali Sphere (`DCIM/PANORAMA/100_XXXX`). Riconosce EXIF e i metadati DJI (gimbal, GPS, fotocamera), raggruppa gli scatti per panorama, verifica che il set sia completo e mostra le anteprime. Trascinamento di file e cartelle sulla finestra. |
+| **Assemblaggio Sphere** | Unisce gli scatti in un panorama equirettangolare **360°×180°** (da 4K a 16K). Mostra la mappa di copertura della sfera e offre un'anteprima rapida. Report finale con qualità dell'allineamento, avvisi ed eventuali errori. |
+| **Editor 360°** | Visualizzatore WebGL: trascinamento con inerzia, rotella, trackpad e pizzico per lo zoom, frecce, schermo intero (F), rotazione automatica (Spazio) con velocità regolabile, ritorno alla vista iniziale (0). Correzione dell'orizzonte (yaw/pitch/roll) e regolazioni di esposizione, contrasto e saturazione, tutte non distruttive. |
+| **Libreria** | Database SQLite locale: anteprime, nome, data di scatto e di importazione, risoluzione, dimensione, posizione GPS, fotocamera. Ricerca, filtri, ordinamento, rinomina ed eliminazione nel Cestino. |
+| **Esportazione** | **JPG 360°** con EXIF e XMP GPano completi · **TIFF** (Deflate o non compresso) e **PNG** con XMP panoramico · **MP4 360°** H.264/H.265 con metadati sferici (Spherical Video V1 + V2) · **Pacchetto HTML** offline con ZIP condivisibile. |
+| **Impostazioni** | Lingua (italiano/inglese), valori predefiniti, visualizzatore, thread di elaborazione, cache, aggiornamenti e **disinstallazione completa**. |
+
+### Aprire i panorami fuori dall'app
+
+Anteprima di macOS e Foto di Windows **non** offrono la navigazione sferica, quindi l'app esporta in due modi:
+
+1. **JPG 360° con metadati GPano** (`ProjectionType=equirectangular`, `UsePanoramaViewer=True`, `FullPanoWidthPixels`, `FullPanoHeightPixels`, `CroppedAreaImageWidthPixels`, `CroppedAreaImageHeightPixels`, `CroppedAreaLeftPixels`, `CroppedAreaTopPixels`, più `PoseHeading` e `InitialView*`). È riconosciuto da Google Foto, Facebook, Kuula e dai visualizzatori 360° compatibili. I panorami ritagliati mantengono il ritaglio corretto; in alternativa si possono completare a 360°×180°.
+2. **Pacchetto HTML autonomo**: una cartella con `index.html`, il visualizzatore e il panorama incorporato. Si apre con un **doppio clic** in qualsiasi browser moderno, anche da `file://` e senza Internet. Su richiesta viene creato anche lo **ZIP** da condividere.
+
+---
+
+## Installazione
+
+Scarica gli installer dalla pagina **Releases** del repository.
+
+### macOS (11 Big Sur o successivo)
+- `DJI Sphere Studio_<versione>_aarch64.dmg`: Mac Apple Silicon (M1/M2/M3/M4)
+- `DJI Sphere Studio_<versione>_x64.dmg`: Mac Intel
+
+Apri il `.dmg` e trascina l'app in **Applicazioni**.
+Se la build non è firmata con un certificato *Developer ID* e notarizzata, al primo avvio macOS la blocca. In quel caso: tasto destro sull'app → **Apri** → **Apri**, oppure *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*.
+
+### Windows 10 / 11 (64 bit)
+- `DJI Sphere Studio_<versione>_x64-setup.exe`: installer (italiano/inglese). Installa anche WebView2, se manca.
+- `DJI.Sphere.Studio_<versione>_x64_portable.zip`: versione **portabile**, senza installazione. Estrai la cartella e avvia `DJI Sphere Studio.exe`, tenendo `ffmpeg.exe` nella stessa cartella (serve per i video MP4).
+
+Se l'eseguibile non è firmato digitalmente, Windows SmartScreen può mostrare un avviso: **Ulteriori informazioni → Esegui comunque**.
+
+### Aggiornamenti
+In **Impostazioni → Aggiornamenti → Verifica aggiornamenti** l'app controlla GitHub Releases. È l'unica connessione di rete, ed avviene solo quando la richiedi. Gli aggiornamenti sono firmati: l'app rifiuta pacchetti con una firma non valida.
+
+### Disinstallazione
+**Impostazioni → Disinstallazione → Disinstalla DJI Sphere Studio**, con doppia conferma. Rimuove impostazioni, cache e dati dell'app, poi:
+- **macOS**: sposta l'app nel Cestino;
+- **Windows (installer)**: avvia il programma di disinstallazione in modalità silenziosa;
+- **Windows (portabile)**: elimina l'eseguibile alla chiusura.
+
+Puoi scegliere se spostare nel Cestino anche la libreria dei panorami o conservarla. Le foto originali non vengono toccate. In alternativa, su Windows si può disinstallare da *Impostazioni → App*; su macOS basta trascinare l'app nel Cestino.
+
+---
+
+## Usare l'app con un DJI Mini 4 Pro
+
+1. Scatta in modalità **Panorama → Sfera**. Il drone salva il panorama già assemblato (JPG) e, nella cartella `DCIM/PANORAMA/100_XXXX`, i circa 26 scatti originali.
+2. In **Importa fotografie** scegli la cartella della scheda (o trascinala sulla finestra). L'app separa i panorami già pronti dai set Sphere.
+3. Per un panorama già pronto: **Importa** e aprilo nell'**Editor 360°**.
+4. Per un set di scatti: **Apri in Assemblaggio**. Controlla la copertura, usa l'**anteprima rapida**, poi **Assembla panorama**.
+5. Raddrizza l'orizzonte, regola l'esposizione, imposta la vista iniziale e **Esporta**.
+
+### Come funziona l'assemblaggio
+- La posizione di ogni scatto si ricava dai metadati XMP DJI (`GimbalYawDegree`, `GimbalPitchDegree`, `GimbalRollDegree`) e dalla focale equivalente (24 mm sul Mini 4 Pro, modificabile).
+- Si verifica che la sfera, dall'orizzonte fino a −75°, sia coperta. Se mancano scatti il set viene segnalato come **incompleto** e l'assemblaggio non parte (si può forzare consapevolmente).
+- L'allineamento viene ottimizzato confrontando i dettagli nelle zone di sovrapposizione (ricerca su più scale), correggendo le piccole imprecisioni del gimbal.
+- Esposizione e colore vengono uniformati tra gli scatti (compensazione dei guadagni). Le giunzioni sono fuse con pesi morbidi.
+- Il cielo sopra l'ultima fila di scatti, che il drone non fotografa, viene ricostruito con una sfumatura dai colori del cielo vicino. Il report lo indica sempre.
+- Se la qualità dell'allineamento è insufficiente il risultato **viene rifiutato** con un messaggio chiaro, invece di salvare un panorama sbagliato.
+
+---
+
+## Sviluppo
+
+### Requisiti
+- **Node.js** 20+ e npm
+- **Rust** stabile (≥ 1.80) con `cargo`
+- macOS: Xcode Command Line Tools · Windows: Visual Studio Build Tools (C++) e WebView2
+
+### Comandi
+```bash
+npm ci                     # dipendenze
+npm run ffmpeg:fetch       # scarica ffmpeg statico (sidecar) per macOS arm64/x64 e Windows x64
+npm run testdata           # genera i file di prova in testdata/ (set Sphere sintetici, panorami, casi d'errore)
+npm run dev                # avvia l'app in sviluppo (Tauri + Vite)
+npm test                   # test frontend (Vitest) + test Rust
+npm run typecheck          # controllo dei tipi TypeScript
+npm run ui:mock            # interfaccia nel browser con backend simulato (http://localhost:1421)
+```
+
+### Build degli installer
+```bash
+# macOS: .app e .dmg (dmg con layout: richiede di consentire al terminale l'automazione del Finder)
+npx tauri build --target aarch64-apple-darwin
+npx tauri build --target x86_64-apple-darwin
+# in alternativa, solo .app e poi .dmg senza automazione del Finder:
+npx tauri build --target aarch64-apple-darwin --bundles app && npm run dist:dmg
+
+# Windows (su Windows): installer NSIS .exe
+npx tauri build --target x86_64-pc-windows-msvc
+```
+`createUpdaterArtifacts` è attivo, quindi serve la chiave di firma degli aggiornamenti: `TAURI_SIGNING_PRIVATE_KEY` (contenuto della chiave privata) e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Per generarne una nuova: `npx tauri signer generate -w ~/.tauri/dji-sphere-studio.key`, poi copia la chiave pubblica in `plugins.updater.pubkey` di `src-tauri/tauri.conf.json`.
+
+### Rilascio su GitHub
+1. Crea il repository e aggiungi in *Settings → Secrets and variables → Actions*:
+   - `TAURI_SIGNING_PRIVATE_KEY`: contenuto di `~/.tauri/dji-sphere-studio.key` (**obbligatorio**)
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: password della chiave (vuota se non impostata)
+   - facoltativi, per firmare e notarizzare su macOS: `APPLE_CERTIFICATE` (.p12 *Developer ID Application* in base64), `APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD` (password specifica per l'app), `APPLE_TEAM_ID`
+2. Aggiorna `CHANGELOG.md`, poi:
+   ```bash
+   npm run release -- 0.1.0
+   ```
+   ```bash
+   git push && git push origin v0.1.0
+   ```
+3. Il workflow **Release** compila macOS Apple Silicon, macOS Intel e Windows x64 e crea una **release in bozza** con `.dmg`, `.app.tar.gz`, `-setup.exe`, lo ZIP portabile, le firme e `latest.json` per gli aggiornamenti. Controllala e pubblicala.
+
+Il workflow **CI** esegue typecheck, build e tutti i test su macOS e Windows a ogni push e pull request.
+
+Per la struttura del codice e le scelte tecniche vedi [docs/ARCHITETTURA.md](docs/ARCHITETTURA.md).
+
+---
+
+## Limiti noti (v0.1.0)
+
+- **Firma e notarizzazione**: sono configurate nel workflow ma richiedono un certificato Apple *Developer ID* e, per Windows, un certificato di firma del codice, che il progetto non include. Senza, le build sono firmate *ad-hoc* (macOS) o non firmate (Windows), con gli avvisi descritti sopra.
+- **Assemblaggio**: richiede gli scatti originali con i metadati DJI del gimbal (XMP `drone-dji`). Le foto senza orientamento non possono essere assemblate e vengono segnalate. Il cielo sopra la fila più alta viene ricostruito, non fotografato.
+- **Formati RAW (DNG)** non supportati in questa versione.
+- **MP4**: H.264 è limitato a 4096 px di larghezza per compatibilità con i lettori; H.265 arriva a 8192 px.
+- Le build Windows sono prodotte e testate automaticamente dalla CI di GitHub (Windows Server); l'interfaccia è stata verificata manualmente su macOS.
+
+## Licenza
+Copyright © 2026. Tutti i diritti riservati, salvo diversa indicazione del titolare.
+Componenti di terze parti: Tauri, React, Three.js e i crate Rust (licenze MIT/Apache-2.0); ffmpeg (build statiche *ffmpeg-static*, GPL), distribuito come programma separato.
