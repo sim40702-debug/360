@@ -95,7 +95,7 @@ function Updates({ version, releasesUrl, auto, setAuto }: { version: string; rel
       <Toggle checked={auto} onChange={setAuto} label={t('settings.autoUpdates')} hint={t('settings.autoUpdatesHint')} disabled={!releasesUrl} />
       {!releasesUrl && <Alert kind="warn">{t('settings.noRepo')}</Alert>}
       {state.k === 'none' && <Alert kind="ok">{t('settings.upToDate')}</Alert>}
-      {state.k === 'error' && <Alert kind="warn">{t('settings.updateError', { e: state.msg })}</Alert>}
+      {state.k === 'error' && <Alert kind="warn">{/valid release JSON|404|Not Found/i.test(state.msg) ? t('settings.noRelease') : /network|connect|dns|timed out|offline|error sending request/i.test(state.msg) ? t('settings.offlineUpdate') : t('settings.updateError', { e: state.msg })}</Alert>}
       {state.k === 'available' && (
         <div className="col">
           <Alert kind="ok">{t('settings.updateAvailable', { v: state.update.version })}</Alert>
