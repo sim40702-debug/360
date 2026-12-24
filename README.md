@@ -2,7 +2,7 @@
 
 Applicazione desktop per **macOS** e **Windows** per importare, assemblare, esplorare ed esportare le fotografie panoramiche sferiche 360° dei droni DJI, ottimizzata per **DJI Mini 4 Pro**.
 
-Funziona **completamente offline**: niente account, niente cloud, nessun caricamento e nessuna raccolta di dati. Gli originali non vengono mai modificati.
+Tutta l'elaborazione avviene **sul tuo computer**: niente account, niente cloud, nessun caricamento e nessuna raccolta di dati. L'unica connessione è la verifica degli aggiornamenti su GitHub, disattivabile. Gli originali non vengono mai modificati.
 
 > DJI è un marchio di SZ DJI Technology Co., Ltd. Questo progetto è indipendente e non è affiliato a DJI.
 
@@ -45,8 +45,13 @@ Se la build non è firmata con un certificato *Developer ID* e notarizzata, al p
 
 Se l'eseguibile non è firmato digitalmente, Windows SmartScreen può mostrare un avviso: **Ulteriori informazioni → Esegui comunque**.
 
-### Aggiornamenti
-In **Impostazioni → Aggiornamenti → Verifica aggiornamenti** l'app controlla GitHub Releases. È l'unica connessione di rete, ed avviene solo quando la richiedi. Gli aggiornamenti sono firmati: l'app rifiuta pacchetti con una firma non valida.
+### Aggiornamenti da GitHub
+L'app cerca le nuove versioni nelle **Releases** di [github.com/sim40702-debug/360](https://github.com/sim40702-debug/360/releases):
+- **all'avvio**, in automatico: se c'è una versione nuova compare un avviso nella barra laterale. Si disattiva in *Impostazioni → Aggiornamenti → Cerca aggiornamenti all'avvio*;
+- **quando vuoi**, con *Impostazioni → Aggiornamenti → Verifica aggiornamenti*.
+
+Con **Scarica e installa** l'app scarica l'aggiornamento, lo installa e si riavvia da sola. **Apri le versioni su GitHub** apre la pagina delle release nel browser.
+Gli aggiornamenti sono firmati: l'app rifiuta pacchetti con una firma non valida. La verifica legge solo il file `latest.json` della release e non invia fotografie né dati personali.
 
 ### Disinstallazione
 **Impostazioni → Disinstallazione → Disinstalla DJI Sphere Studio**, con doppia conferma. Rimuove impostazioni, cache e dati dell'app, poi:
@@ -94,21 +99,39 @@ npm run typecheck          # controllo dei tipi TypeScript
 npm run ui:mock            # interfaccia nel browser con backend simulato (http://localhost:1421)
 ```
 
-### Build degli installer
+### Compilare l'app sul Mac
+Una volta sola, installa gli strumenti:
 ```bash
-# macOS: .app e .dmg (dmg con layout: richiede di consentire al terminale l'automazione del Finder)
-npx tauri build --target aarch64-apple-darwin
-npx tauri build --target x86_64-apple-darwin
-# in alternativa, solo .app e poi .dmg senza automazione del Finder:
-npx tauri build --target aarch64-apple-darwin --bundles app && npm run dist:dmg
+xcode-select --install
+```
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+Installa poi Node.js 20 o successivo da [nodejs.org](https://nodejs.org).
 
-# Windows (su Windows): installer NSIS .exe
+Poi, dalla cartella del progetto:
+```bash
+npm run build:mac
+```
+Lo script controlla i requisiti, scarica ffmpeg, compila le versioni **Apple Silicon** e **Intel** e crea i `.dmg` in `release/`:
+- `release/DJI Sphere Studio_<versione>_aarch64.dmg`
+- `release/DJI Sphere Studio_<versione>_x64.dmg`
+
+Per compilare una sola architettura (più veloce): `npm run build:mac -- arm` oppure `npm run build:mac -- intel`. La prima compilazione richiede alcuni minuti, le successive molto meno.
+Apri il `.dmg`, trascina l'app in Applicazioni e al primo avvio usa tasto destro → **Apri**.
+
+### Altre build
+```bash
+# macOS con il .dmg "grafico" di Tauri (richiede di consentire al Terminale l'automazione del Finder)
+npx tauri build --target aarch64-apple-darwin
+
+# Windows (su un PC Windows): installer NSIS .exe
 npx tauri build --target x86_64-pc-windows-msvc
 ```
 `createUpdaterArtifacts` è attivo, quindi serve la chiave di firma degli aggiornamenti: `TAURI_SIGNING_PRIVATE_KEY` (contenuto della chiave privata) e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Per generarne una nuova: `npx tauri signer generate -w ~/.tauri/dji-sphere-studio.key`, poi copia la chiave pubblica in `plugins.updater.pubkey` di `src-tauri/tauri.conf.json`.
 
 ### Rilascio su GitHub
-1. Crea il repository e aggiungi in *Settings → Secrets and variables → Actions*:
+1. Nel repository GitHub aggiungi in *Settings → Secrets and variables → Actions*:
    - `TAURI_SIGNING_PRIVATE_KEY`: contenuto di `~/.tauri/dji-sphere-studio.key` (**obbligatorio**)
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: password della chiave (vuota se non impostata)
    - facoltativi, per firmare e notarizzare su macOS: `APPLE_CERTIFICATE` (.p12 *Developer ID Application* in base64), `APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD` (password specifica per l'app), `APPLE_TEAM_ID`

@@ -15,7 +15,7 @@
   const coverage = { covered: 0.93, gaps: [], smallHoles: 0, skyFillFrom: 27, nadirFill: false, complete: true, missingMetadata: [] };
   const group = { id: 'g1', folder: '/Volumes/DJI/DCIM/PANORAMA/100_0001', files, captureDate: '2026-06-14T18:32:05', model: 'FC8482', rows: [{ pitch: 0, count: 8 }, { pitch: -35, count: 8 }, { pitch: -65, count: 8 }, { pitch: -90, count: 2 }], coverage, footprints: files.map((f, i) => ({ file: f.path, outline: fp(shots[i]) })) };
   const pano = { path: '/Users/test/DJI_0100.JPG', name: 'DJI_0100.JPG', size: 4.2e6, mtimeMs: 0, format: 'jpeg', width: 4096, height: 2048, model: 'FC8482', kind: 'equirect', kindReason: '2:1' };
-  let settings = { language: 'it', stitchWidth: 8192, blendSharpness: 3, jpegQuality: 92, viewerSensitivity: 1, invertDrag: false, autoRotateSpeed: 6, maxThreads: 0, onboardingDone: false };
+  let settings = { language: 'it', stitchWidth: 8192, blendSharpness: 3, jpegQuality: 92, viewerSensitivity: 1, invertDrag: false, autoRotateSpeed: 6, maxThreads: 0, onboardingDone: false, checkUpdatesOnStart: true };
   let job = 0;
   const runJob = (kind, result, ms = 900) => { const id = `job${++job}`; const stages = ['verifica', 'decodifica', 'allineamento', 'fusione', 'completato']; let k = 0;
     const t = setInterval(() => { k++; const p = Math.min(1, k / 8); emit('job', { id, kind, label: kind, progress: p, stage: stages[Math.min(stages.length - 1, Math.floor(p * 4))], state: 'running' });
@@ -23,7 +23,7 @@
     return id; };
   const report = { ok: true, status: 'success', images: 26, width: 8192, height: 4096, alignment: { meanScore: 0.94, minScore: 0.81, scoredImages: 26, maxAdjustDeg: 1.9, meanAdjustDeg: 0.7 }, coverage, warnings: ['Il cielo sopra 27° è stato ricostruito.'], errors: [], durationMs: 41200, poses: files.slice(0, 4).map((f, i) => ({ file: f.path, yaw: shots[i].yaw, pitch: shots[i].pitch, roll: 0, score: 0.9, gain: [1, 1, 1] })) };
   const handlers = {
-    app_info: () => ({ version: '0.1.0', platform: 'macos', arch: 'aarch64', libraryPath: '/Users/test/Library/Application Support/app.djispherestudio.desktop/library', cachePath: '/tmp', projects: projects.length, threads: 10, ffmpeg: { available: true, h265: true, version: '6.1.1' } }),
+    app_info: () => ({ version: '0.1.0', releasesUrl: 'https://github.com/sim40702-debug/360/releases', platform: 'macos', arch: 'aarch64', libraryPath: '/Users/test/Library/Application Support/app.djispherestudio.desktop/library', cachePath: '/tmp', projects: projects.length, threads: 10, ffmpeg: { available: true, h265: true, version: '6.1.1' } }),
     get_settings: () => settings, set_settings: ({ settings: s }) => (settings = s),
     take_pending_open: () => [], clear_cache: () => 123456,
     scan_start: () => runJob('scan', { panoramas: [pano], groups: [group], others: [], errors: [{ path: '/x/non_immagine.jpg', message: 'File non riconosciuto come immagine' }], scanned: 28 }),
@@ -47,7 +47,8 @@
     'plugin:dialog|save': ({ options }) => '/Users/test/Desktop/' + (options?.defaultPath ?? 'out'),
     'plugin:opener|reveal_item_in_dir': () => null,
     'plugin:window|is_fullscreen': () => false, 'plugin:window|set_fullscreen': () => null,
-    'plugin:updater|check': () => null,
+    'plugin:updater|check': () => (location.hash === '#update' ? { rid: 1, currentVersion: '0.1.0', version: '0.2.0', date: null, body: 'Novità della versione 0.2.0', rawJson: {} } : null),
+    'plugin:opener|open_url': () => null,
   };
   window.__MOCK_CALLS__ = [];
   window.__TAURI_INTERNALS__ = {

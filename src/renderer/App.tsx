@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { listen } from '@tauri-apps/api/event';
 import { api } from './api';
 import { Icon } from './components/icons';
 import { Progress } from './components/ui';
-import { Key, LangContext, useT } from './i18n';
+import { Key, LangContext, translate, useT } from './i18n';
 import { Page, StoreProvider, useStore } from './store';
 import Home from './pages/Home';
 import Import from './pages/Import';
@@ -13,6 +13,7 @@ import Editor from './pages/Editor';
 import Stitch from './pages/Stitch';
 import Export from './pages/Export';
 import SettingsPage from './pages/Settings';
+import { UpdatesProvider, useUpdates } from './updates';
 
 const NAV: { page: Page; icon: string; key: Key }[] = [
   { page: 'home', icon: 'home', key: 'nav.home' },
@@ -40,8 +41,22 @@ function Sidebar() {
           {n.page === 'library' && info ? <span className="nav-num">{info.projects}</span> : null}
         </button>
       ))}
-      <div className="sidebar-foot"><span className="dot" />Offline</div>
+      <UpdateBadge />
+      <div className="sidebar-foot"><span className="dot" />{t('common.local')}</div>
     </nav>
+  );
+}
+
+function UpdateBadge() {
+  const { state } = useUpdates();
+  const { go } = useStore();
+  const t = useT();
+  if (state.k !== 'available' && state.k !== 'installing') return null;
+  return (
+    <button className="update-badge" onClick={() => go('settings')} data-testid="update-badge">
+      <Icon name="import" size={15} />
+      <span>{t('settings.updateAvailable', { v: state.update.version })}</span>
+    </button>
   );
 }
 
@@ -94,8 +109,10 @@ function Shell() {
 
   useEffect(() => { document.documentElement.lang = settings?.language ?? 'it'; }, [settings?.language]);
 
+  const onFound = useCallback((v: string) => store.toast(translate(settings?.language ?? 'it', 'settings.updateAvailable', { v }), 'ok'), [store.toast, settings?.language]);
   if (!settings) return null;
   return (
+    <UpdatesProvider autoCheck={settings.checkUpdatesOnStart} onFound={onFound}>
     <LangContext.Provider value={settings.language}>
       <div className="app">
         <Sidebar />
@@ -112,6 +129,7 @@ function Shell() {
         </main>
       </div>
     </LangContext.Provider>
+    </UpdatesProvider>
   );
 }
 

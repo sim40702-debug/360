@@ -83,7 +83,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRCQkE2NUVGOTMxN0M2NjcKUldSbnhoZVQ3Mlc2UzZ1Y3Bjd3FWYUJ2cFFWVS9aZTI3Tm1LVmI5aW5pMjd6K1VoOWRMazBwaTMK",
       "endpoints": [
-        "https://github.com/OWNER/REPO/releases/latest/download/latest.json"
+        "https://github.com/sim40702-debug/360/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

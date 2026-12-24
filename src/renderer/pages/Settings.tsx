@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { check, type Update } from '@tauri-apps/plugin-updater';
-import { relaunch } from '@tauri-apps/plugin-process';
-import { revealItemInDir } from '@tauri-apps/plugin-opener';
+import { openUrl, revealItemInDir } from '@tauri-apps/plugin-opener';
+import { useUpdates } from '../updates';
 import { api, formatBytes } from '../api';
 import { Icon } from '../components/icons';
 import { Alert, Modal, Progress, Seg, Slider, Toggle } from '../components/ui';
@@ -68,7 +67,7 @@ export default function SettingsPage() {
             <h3>{t('settings.privacy')}</h3>
             <p className="muted">{t('settings.privacyText')}</p>
           </div>
-          <Updates version={info.version} />
+          <Updates version={info.version} releasesUrl={info.releasesUrl} auto={s.checkUpdatesOnStart} setAuto={(checkUpdatesOnStart) => set({ checkUpdatesOnStart })} />
           <div className="card col">
             <h3>{t('settings.about')}</h3>
             <dl className="kv">
@@ -85,43 +84,31 @@ export default function SettingsPage() {
   );
 }
 
-function Updates({ version }: { version: string }) {
+function Updates({ version, releasesUrl, auto, setAuto }: { version: string; releasesUrl?: string | null; auto: boolean; setAuto: (v: boolean) => void }) {
   const t = useT();
-  const [state, setState] = useState<{ k: 'idle' | 'checking' | 'none' | 'available' | 'installing' | 'error'; update?: Update; msg?: string; p?: number }>({ k: 'idle' });
-  const doCheck = async () => {
-    setState({ k: 'checking' });
-    try {
-      const u = await check();
-      setState(u ? { k: 'available', update: u } : { k: 'none' });
-    } catch (e) { setState({ k: 'error', msg: String(e) }); }
-  };
-  const install = async () => {
-    const u = state.update!;
-    let total = 0, got = 0;
-    setState({ k: 'installing', update: u, p: 0 });
-    try {
-      await u.downloadAndInstall((ev) => {
-        if (ev.event === 'Started') total = ev.data.contentLength ?? 0;
-        if (ev.event === 'Progress') { got += ev.data.chunkLength; setState({ k: 'installing', update: u, p: total ? got / total : 0 }); }
-      });
-      await relaunch();
-    } catch (e) { setState({ k: 'error', msg: String(e) }); }
-  };
+  const { state, checkNow, install } = useUpdates();
   return (
-    <div className="card col">
+    <div className="card col" data-testid="updates">
       <h3>{t('settings.updates')}</h3>
       <div className="row"><span className="grow">{t('settings.version', { v: version })}</span>
-        <button className="btn" onClick={doCheck} disabled={state.k === 'checking' || state.k === 'installing'}>{state.k === 'checking' ? t('settings.checking') : t('settings.checkUpdates')}</button></div>
+        <button className="btn" onClick={checkNow} disabled={!releasesUrl || state.k === 'checking' || state.k === 'installing'} data-testid="check-updates">{state.k === 'checking' ? t('settings.checking') : t('settings.checkUpdates')}</button></div>
+      <Toggle checked={auto} onChange={setAuto} label={t('settings.autoUpdates')} hint={t('settings.autoUpdatesHint')} disabled={!releasesUrl} />
+      {!releasesUrl && <Alert kind="warn">{t('settings.noRepo')}</Alert>}
       {state.k === 'none' && <Alert kind="ok">{t('settings.upToDate')}</Alert>}
-      {state.k === 'error' && <Alert kind="warn">{t('settings.updateError', { e: state.msg ?? '' })}</Alert>}
-      {state.k === 'available' && state.update && (
+      {state.k === 'error' && <Alert kind="warn">{t('settings.updateError', { e: state.msg })}</Alert>}
+      {state.k === 'available' && (
         <div className="col">
           <Alert kind="ok">{t('settings.updateAvailable', { v: state.update.version })}</Alert>
-          {state.update.body && <p className="small muted" style={{ whiteSpace: 'pre-wrap' }}>{state.update.body}</p>}
-          <button className="btn primary" onClick={install}>{t('settings.install')}</button>
+          {state.update.body && <p className="small muted" style={{ whiteSpace: 'pre-wrap', maxHeight: 180, overflow: 'auto' }}>{state.update.body}</p>}
+          <button className="btn primary" onClick={install} data-testid="install-update">{t('settings.install')}</button>
         </div>
       )}
-      {state.k === 'installing' && <><span className="small">{t('settings.installing')}</span><Progress value={state.p ?? 0} indeterminate={!state.p} /></>}
+      {state.k === 'installing' && <><span className="small">{t('settings.installing')}</span><Progress value={state.p} indeterminate={!state.p} /></>}
+      {releasesUrl && (
+        <button className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => openUrl(releasesUrl)} data-testid="open-releases">
+          <Icon name="globe" />{t('settings.openReleases')}
+        </button>
+      )}
     </div>
   );
 }

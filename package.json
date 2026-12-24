@@ -22,7 +22,8 @@
     "build:viewer": "vite build -c vite.viewer.config.ts",
     "ui:mock": "vite -c tests/ui/vite.mock.config.ts",
     "release": "node scripts/release.mjs",
-    "dist:dmg": "bash scripts/make-dmg.sh"
+    "dist:dmg": "bash scripts/make-dmg.sh",
+    "build:mac": "bash scripts/build-mac.sh"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

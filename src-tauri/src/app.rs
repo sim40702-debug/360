@@ -96,7 +96,20 @@ pub fn job_cancel(state: State<AppState>, id: String) -> bool {
 #[tauri::command]
 pub fn app_info(app: AppHandle, state: State<AppState>) -> serde_json::Value {
     let (ff, h265, ver) = export::ffmpeg_info();
+    // pagina delle release ricavata dall'endpoint di aggiornamento (…/releases/latest/download/latest.json)
+    let releases_url = app
+        .config()
+        .plugins
+        .0
+        .get("updater")
+        .and_then(|u| u.get("endpoints"))
+        .and_then(|e| e.get(0))
+        .and_then(|e| e.as_str())
+        .and_then(|e| e.split("/latest/download/").next())
+        .filter(|u| u.starts_with("https://github.com/") && !u.contains("OWNER/REPO"))
+        .map(|u| u.to_string());
     json!({
+        "releasesUrl": releases_url,
         "version": app.package_info().version.to_string(),
         "platform": std::env::consts::OS,
         "arch": std::env::consts::ARCH,

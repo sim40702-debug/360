@@ -92,7 +92,7 @@ Prestazioni misurate sui test sintetici: 26 scatti → 2048 px in circa 1,5 s su
 
 ## Sicurezza e privacy
 
-- Nessuna richiesta di rete, tranne la verifica degli aggiornamenti avviata dall'utente (endpoint GitHub, pacchetti firmati minisign).
+- Nessuna richiesta di rete, tranne la verifica degli aggiornamenti: all'avvio (disattivabile) o su richiesta, verso `latest.json` delle GitHub Releases. I pacchetti sono firmati minisign.
 - CSP restrittiva nel WebView. Il frontend non ha accesso al file system: solo comandi specifici e il protocollo `dss://` con percorsi validati.
 - Gli originali vengono solo letti; le scritture sono atomiche (file temporaneo + rinomina).
 

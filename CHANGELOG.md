@@ -13,5 +13,6 @@ Prima versione pubblica.
 - Esportazione JPG 360° con EXIF e XMP GPano, TIFF e PNG con metadati panoramici, video MP4 360° H.264/H.265 con metadati sferici, pacchetto HTML offline con archivio ZIP.
 - Libreria locale SQLite con anteprime, ricerca, filtri, ordinamento, rinomina ed eliminazione (nel Cestino).
 - Interfaccia in italiano e inglese, tema scuro.
-- Aggiornamenti firmati tramite GitHub Releases, verificati solo su richiesta.
+- Aggiornamenti firmati da GitHub Releases: ricerca automatica all'avvio (disattivabile) o manuale, installazione e riavvio con un clic, link alla pagina delle release.
+- Script `npm run build:mac` per compilare l'app e i .dmg sul Mac con un solo comando.
 - Disinstallazione completa dall'app (Impostazioni → Disinstallazione).

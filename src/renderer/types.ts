@@ -45,13 +45,13 @@ export interface ExportOptions {
 
 export interface Settings {
   language: 'it' | 'en'; stitchWidth: number; blendSharpness: number; jpegQuality: number;
-  viewerSensitivity: number; invertDrag: boolean; autoRotateSpeed: number; maxThreads: number; onboardingDone: boolean;
+  viewerSensitivity: number; invertDrag: boolean; autoRotateSpeed: number; maxThreads: number; onboardingDone: boolean; checkUpdatesOnStart: boolean;
 }
 
 export interface JobEvent { id: string; kind: string; label: string; progress: number; stage: string; state: 'running' | 'done' | 'error' | 'cancelled'; error?: string | null; result?: any }
 
 export interface AppInfo {
-  version: string; platform: string; arch: string; libraryPath: string; cachePath: string; projects: number; threads: number;
+  version: string; releasesUrl?: string | null; platform: string; arch: string; libraryPath: string; cachePath: string; projects: number; threads: number;
   ffmpeg: { available: boolean; h265: boolean; version?: string | null };
 }
 
