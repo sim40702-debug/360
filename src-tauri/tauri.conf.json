@@ -77,7 +77,10 @@
         "type": "embedBootstrapper"
       }
     },
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": true,
+    "publisher": "DJI Sphere Studio (open source)",
+    "homepage": "https://github.com/sim40702-debug/360",
+    "license": "MIT"
   },
   "plugins": {
     "updater": {

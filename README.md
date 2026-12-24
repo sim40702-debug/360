@@ -1,5 +1,9 @@
 # DJI Sphere Studio
 
+[![CI](https://github.com/sim40702-debug/360/actions/workflows/ci.yml/badge.svg)](https://github.com/sim40702-debug/360/actions/workflows/ci.yml) [![Licenza: MIT](https://img.shields.io/badge/licenza-MIT-blue.svg)](LICENSE)
+
+**Software libero e open source** (licenza MIT): gratuito per tutti, codice completo in questo repository. **[⬇ Scarica l'ultima versione](https://github.com/sim40702-debug/360/releases/latest)**
+
 Applicazione desktop per **macOS** e **Windows** per importare, assemblare, esplorare ed esportare le fotografie panoramiche sferiche 360° dei droni DJI, ottimizzata per **DJI Mini 4 Pro**.
 
 Tutta l'elaborazione avviene **sul tuo computer**: niente account, niente cloud, nessun caricamento e nessuna raccolta di dati. L'unica connessione è la verifica degli aggiornamenti su GitHub, disattivabile. Gli originali non vengono mai modificati.
@@ -43,7 +47,11 @@ Se la build non è firmata con un certificato *Developer ID* e notarizzata, al p
 - `DJI Sphere Studio_<versione>_x64-setup.exe`: installer (italiano/inglese). Installa anche WebView2, se manca.
 - `DJI.Sphere.Studio_<versione>_x64_portable.zip`: versione **portabile**, senza installazione. Estrai la cartella e avvia `DJI Sphere Studio.exe`, tenendo `ffmpeg.exe` nella stessa cartella (serve per i video MP4).
 
-Se l'eseguibile non è firmato digitalmente, Windows SmartScreen può mostrare un avviso: **Ulteriori informazioni → Esegui comunque**.
+#### Windows dice che è un virus o blocca l'app?
+È un **falso allarme** dovuto al fatto che l'app è nuova e **non è firmata digitalmente**: un certificato di firma del codice costa centinaia di euro l'anno e il progetto, gratuito, per ora non lo ha.
+- **SmartScreen** ("Windows ha protetto il PC"): clic su **Ulteriori informazioni → Esegui comunque**. L'avviso sparisce da solo quando l'app è stata scaricata da abbastanza persone.
+- **Microsoft Defender** segnala una minaccia: scarica i file solo dalla [pagina ufficiale delle release](https://github.com/sim40702-debug/360/releases). Puoi verificarli su [VirusTotal](https://www.virustotal.com) e segnalare il falso positivo a Microsoft dalla [pagina di invio file](https://www.microsoft.com/wdsi/filesubmission).
+- Il codice è tutto pubblico e gli installer sono compilati automaticamente da GitHub Actions a partire da questo codice: chiunque può controllare cosa fa l'app.
 
 ### Aggiornamenti da GitHub
 L'app cerca le nuove versioni nelle **Releases** di [github.com/sim40702-debug/360](https://github.com/sim40702-debug/360/releases):
@@ -152,12 +160,16 @@ Per la struttura del codice e le scelte tecniche vedi [docs/ARCHITETTURA.md](doc
 
 ## Limiti noti (v0.1.0)
 
-- **Firma e notarizzazione**: sono configurate nel workflow ma richiedono un certificato Apple *Developer ID* e, per Windows, un certificato di firma del codice, che il progetto non include. Senza, le build sono firmate *ad-hoc* (macOS) o non firmate (Windows), con gli avvisi descritti sopra.
+- **Firma e notarizzazione**: sono configurate nel workflow ma richiedono un certificato Apple *Developer ID* e, per Windows, un certificato di firma del codice, che il progetto non ha. Senza, le build sono firmate *ad-hoc* (macOS) o non firmate (Windows), con gli avvisi descritti sopra. Per i progetti open source esiste la firma gratuita di [SignPath Foundation](https://signpath.org), da richiedere.
 - **Assemblaggio**: richiede gli scatti originali con i metadati DJI del gimbal (XMP `drone-dji`). Le foto senza orientamento non possono essere assemblate e vengono segnalate. Il cielo sopra la fila più alta viene ricostruito, non fotografato.
 - **Formati RAW (DNG)** non supportati in questa versione.
 - **MP4**: H.264 è limitato a 4096 px di larghezza per compatibilità con i lettori; H.265 arriva a 8192 px.
 - Le build Windows sono prodotte e testate automaticamente dalla CI di GitHub (Windows Server); l'interfaccia è stata verificata manualmente su macOS.
 
+## Contribuire
+Segnalazioni e proposte sono benvenute nelle [Issues](https://github.com/sim40702-debug/360/issues); le modifiche al codice tramite pull request. Prima di inviarle esegui `npm test`.
+
 ## Licenza
-Copyright © 2026. Tutti i diritti riservati, salvo diversa indicazione del titolare.
-Componenti di terze parti: Tauri, React, Three.js e i crate Rust (licenze MIT/Apache-2.0); ffmpeg (build statiche *ffmpeg-static*, GPL), distribuito come programma separato.
+DJI Sphere Studio è software libero distribuito con licenza **[MIT](LICENSE)**: puoi usarlo, copiarlo, modificarlo e ridistribuirlo liberamente, anche per scopi commerciali, mantenendo l'avviso di copyright.
+
+Componenti di terze parti: Tauri, React, Three.js e i crate Rust (licenze MIT/Apache-2.0); ffmpeg (build statiche *ffmpeg-static*, licenza GPL), incluso come programma separato e non modificato.

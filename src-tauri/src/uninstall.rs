@@ -1,6 +1,7 @@
 //! Disinstallazione completa dall'interno dell'app.
 //!
 //! - Windows (installer NSIS): rimuove i dati scelti e avvia `uninstall.exe` in modalità silenziosa.
+//! - Windows (portabile): rimuove i dati e apre la cartella dell'app, da eliminare a mano.
 //! - Windows (versione portabile): rimuove i dati e fa eliminare l'eseguibile dopo la chiusura.
 //! - macOS: rimuove dati, cache, preferenze e stato salvato, sposta l'app nel Cestino.
 //!
@@ -154,17 +155,11 @@ pub fn run(app: &AppHandle, library: &Path, remove_library: bool) -> Result<()> 
             c.spawn().map_err(|e| anyhow!("Impossibile avviare il disinstallatore: {e}"))?;
         }
         "portable" => {
+            // versione portabile: i dati sono già stati rimossi; l'eseguibile non si auto-elimina
+            // (un processo che cancella sé stesso è un comportamento tipico dei malware e fa scattare
+            // gli antivirus). Si apre la cartella in Esplora file perché l'utente la elimini.
             let exe = std::env::current_exe()?;
-            // attende la chiusura dell'app, poi elimina l'eseguibile portabile
-            let script = format!("ping 127.0.0.1 -n 3 > nul & del /f /q \"{}\"", exe.display());
-            let mut c = std::process::Command::new("cmd");
-            c.args(["/C", &script]);
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                c.creation_flags(0x0800_0000 | 0x0000_0008);
-            }
-            c.spawn()?;
+            let _ = std::process::Command::new("explorer.exe").arg(format!("/select,{}", exe.display())).spawn();
         }
         _ => return Err(anyhow!("metodo non supportato")),
     }

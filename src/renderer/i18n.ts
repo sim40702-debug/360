@@ -88,7 +88,7 @@ const it = {
   'un.library': 'Sposta nel Cestino anche la libreria dei panorami ({n} progetti)', 'un.libraryKept': 'La libreria dei panorami verrà conservata in: {path}',
   'un.originals': 'Le fotografie originali sulle tue cartelle e sulla scheda del drone non vengono toccate.',
   'un.confirm': 'Disinstalla', 'un.confirm2': 'Confermi? L’app si chiuderà e verrà rimossa.', 'un.running': 'Disinstallazione in corso…',
-  'un.notAvailable': 'Disinstallazione non disponibile', 'un.mac': 'L’app verrà spostata nel Cestino.', 'un.win': 'Verrà avviato il programma di disinstallazione di Windows.', 'un.portable': 'L’eseguibile portabile verrà eliminato alla chiusura.',
+  'un.notAvailable': 'Disinstallazione non disponibile', 'un.mac': 'L’app verrà spostata nel Cestino.', 'un.win': 'Verrà avviato il programma di disinstallazione di Windows.', 'un.portable': 'Verranno rimossi i dati; poi si aprirà la cartella dell’app portabile, che potrai eliminare.',
   'jobs.cancel': 'Annulla', 'jobs.done': 'Completato', 'jobs.error': 'Errore', 'jobs.cancelled': 'Annullato',
   'kind.imported': 'Importato', 'kind.stitched': 'Assemblato',
 };
@@ -183,7 +183,7 @@ const en: Dict = {
   'un.library': 'Also move the panorama library to the Trash ({n} projects)', 'un.libraryKept': 'The panorama library will be kept in: {path}',
   'un.originals': 'Original photos in your folders and on the drone card are not touched.',
   'un.confirm': 'Uninstall', 'un.confirm2': 'Are you sure? The app will close and be removed.', 'un.running': 'Uninstalling…',
-  'un.notAvailable': 'Uninstall not available', 'un.mac': 'The app will be moved to the Trash.', 'un.win': 'The Windows uninstaller will be started.', 'un.portable': 'The portable executable will be deleted on exit.',
+  'un.notAvailable': 'Uninstall not available', 'un.mac': 'The app will be moved to the Trash.', 'un.win': 'The Windows uninstaller will be started.', 'un.portable': 'App data will be removed; then the portable app folder opens so you can delete it.',
   'jobs.cancel': 'Cancel', 'jobs.done': 'Done', 'jobs.error': 'Error', 'jobs.cancelled': 'Cancelled',
   'kind.imported': 'Imported', 'kind.stitched': 'Stitched',
 };

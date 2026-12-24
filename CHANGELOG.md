@@ -4,7 +4,7 @@ Tutte le modifiche rilevanti di DJI Sphere Studio. Formato basato su [Keep a Cha
 
 ## [0.1.0] - 2026-12-24
 
-Prima versione pubblica.
+Prima versione pubblica, open source con licenza MIT.
 
 ### Aggiunto
 - Importazione di panorami JPG, JPEG, TIFF e PNG (equirettangolari, anche ritagliati con GPano) e di cartelle con gli scatti originali DJI Sphere; lettura EXIF/XMP DJI, raggruppamento degli scatti e verifica della completezza del set. Gli originali non vengono mai modificati.
@@ -15,4 +15,4 @@ Prima versione pubblica.
 - Interfaccia in italiano e inglese, tema scuro.
 - Aggiornamenti firmati da GitHub Releases: ricerca automatica all'avvio (disattivabile) o manuale, installazione e riavvio con un clic, link alla pagina delle release.
 - Script `npm run build:mac` per compilare l'app e i .dmg sul Mac con un solo comando.
-- Disinstallazione completa dall'app (Impostazioni → Disinstallazione).
+- Disinstallazione completa dall'app (Impostazioni → Disinstallazione). La versione portabile per Windows non si auto-elimina (comportamento che gli antivirus scambiano per malware): rimuove i dati e apre la cartella da cancellare.
