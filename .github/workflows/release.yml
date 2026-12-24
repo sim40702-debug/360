@@ -32,6 +32,7 @@ jobs:
     env:
       HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
       HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+      HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -61,6 +62,17 @@ jobs:
             const fs = require("fs"); const f = "src-tauri/tauri.conf.json";
             const c = JSON.parse(fs.readFileSync(f, "utf8"));
             c.plugins.updater.endpoints = ["https://github.com/${{ github.repository }}/releases/latest/download/latest.json"];
+            fs.writeFileSync(f, JSON.stringify(c, null, 2));'
+
+      - name: Senza chiave di firma, niente pacchetti di aggiornamento
+        if: env.HAS_UPDATER_KEY != 'true'
+        shell: bash
+        run: |
+          echo "::warning::Secret TAURI_SIGNING_PRIVATE_KEY assente: gli installer vengono creati, ma senza aggiornamenti automatici (latest.json)."
+          node -e '
+            const fs = require("fs"); const f = "src-tauri/tauri.conf.json";
+            const c = JSON.parse(fs.readFileSync(f, "utf8"));
+            c.bundle.createUpdaterArtifacts = false;
             fs.writeFileSync(f, JSON.stringify(c, null, 2));'
 
       - name: Importa il certificato Apple (facoltativo)
@@ -109,7 +121,7 @@ jobs:
             **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
           releaseDraft: true
           prerelease: false
-          includeUpdaterJson: true
+          includeUpdaterJson: ${{ env.HAS_UPDATER_KEY == 'true' }}
           args: --target ${{ matrix.target }}
 
       - name: Versione portabile Windows
