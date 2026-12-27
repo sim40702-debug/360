@@ -118,7 +118,7 @@ a { color: var(--accent-2); }
 .drop h2 { margin-bottom: 6px; }
 
 .section { margin-top: 26px; }
-.section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .list-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--line); }
 .list-item:first-child { border-top: 0; }
@@ -211,3 +211,14 @@ table.poses th { color: var(--text-3); font-weight: 500; }
 table.poses td:first-child, table.poses th:first-child { text-align: left; }
 .update-badge { margin: 10px 4px 0; display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 10px; border: 1px solid #22543f; background: rgba(60,207,145,.12); color: #b5f0d6; cursor: pointer; text-align: left; font-size: 12px; animation: fade .3s; }
 .update-badge:hover { background: rgba(60,207,145,.2); }
+
+/* cartelle della libreria */
+.folders { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.folder { display: inline-flex; align-items: center; gap: 7px; max-width: 260px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text-2); cursor: pointer; }
+.folder span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder em { font-style: normal; font-size: 11px; color: var(--text-3); }
+.folder:hover { color: var(--text); border-color: var(--text-3); }
+.folder.on { background: var(--accent-bg); border-color: var(--accent); color: var(--text); }
+.folder.add { border-style: dashed; background: none; }
+.select-bar { padding: 10px 14px; margin-bottom: 14px; }
+.kv select.input { width: 100%; }

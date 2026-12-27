@@ -293,6 +293,26 @@ pub fn library_delete(state: State<AppState>, id: String) -> Res<()> {
     state.lib.delete(&id).map_err(e2s)
 }
 #[tauri::command]
+pub fn library_move(state: State<AppState>, ids: Vec<String>, folder: Option<i64>) -> Res<()> {
+    state.lib.move_to_folder(&ids, folder).map_err(e2s)
+}
+#[tauri::command]
+pub fn folder_list(state: State<AppState>) -> Res<Vec<Folder>> {
+    state.lib.folders().map_err(e2s)
+}
+#[tauri::command]
+pub fn folder_create(state: State<AppState>, name: String) -> Res<Folder> {
+    state.lib.folder_create(&name).map_err(e2s)
+}
+#[tauri::command]
+pub fn folder_rename(state: State<AppState>, id: i64, name: String) -> Res<()> {
+    state.lib.folder_rename(id, &name).map_err(e2s)
+}
+#[tauri::command]
+pub fn folder_delete(state: State<AppState>, id: i64) -> Res<()> {
+    state.lib.folder_delete(id).map_err(e2s)
+}
+#[tauri::command]
 pub fn library_update_view(state: State<AppState>, id: String, edits: Edits, view: InitialView) -> Res<Project> {
     state.lib.update_view(&id, edits, view).map_err(e2s)
 }

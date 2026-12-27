@@ -70,6 +70,42 @@ fn library_crud() {
 }
 
 #[test]
+fn cartelle_della_libreria() {
+    let (_d, lib, p, p2) = setup();
+    let in_folder = |f: i64| lib.list(&LibraryQuery { folder: Some(f), ..Default::default() }).unwrap().into_iter().map(|p| p.id).collect::<Vec<_>>();
+    // caratteri vietati nei percorsi di Windows: qui sono ammessi, la cartella non esiste su disco
+    let a = lib.folder_create("  Lago: estate/2026?  ").unwrap();
+    assert_eq!(a.name, "Lago: estate/2026?");
+    let b = lib.folder_create("Città").unwrap();
+    assert!(lib.folder_create("CITTÀ").is_err(), "nome doppio");
+    assert!(lib.folder_create("   ").is_err(), "nome vuoto");
+    assert_eq!(in_folder(0).len(), 2);
+
+    lib.move_to_folder(&[p.id.clone()], Some(a.id)).unwrap();
+    assert_eq!(in_folder(a.id), vec![p.id.clone()]);
+    assert_eq!(in_folder(0), vec![p2.id.clone()]);
+    assert!(lib.move_to_folder(&[p2.id.clone()], Some(999)).is_err());
+    // le altre modifiche non perdono la cartella
+    lib.rename(&p.id, "Nuovo nome").unwrap();
+    lib.update_view(&p.id, Edits::default(), InitialView::default()).unwrap();
+    assert_eq!(lib.get(&p.id).unwrap().folder_id, Some(a.id));
+
+    lib.folder_rename(b.id, "città").unwrap();
+    assert!(lib.folder_rename(b.id, &a.name).is_err());
+    let f = lib.folders().unwrap();
+    assert_eq!(f.iter().map(|f| (f.name.as_str(), f.count)).collect::<Vec<_>>(), vec![("città", 0), ("Lago: estate/2026?", 1)]);
+
+    // eliminare la cartella non elimina i panorami
+    lib.folder_delete(a.id).unwrap();
+    assert_eq!(lib.count().unwrap(), 2);
+    assert_eq!(in_folder(0).len(), 2);
+    assert!(lib.file_path(&p, &p.master_file).exists());
+    lib.move_to_folder(&[p.id.clone()], Some(b.id)).unwrap();
+    lib.move_to_folder(&[p.id.clone()], None).unwrap();
+    assert_eq!(lib.get(&p.id).unwrap().folder_id, None);
+}
+
+#[test]
 fn export_jpg_tiff_png_with_gpano() {
     let (d, lib, p, p2) = setup();
     for (fmt, ext) in [("jpg", "jpg"), ("tiff", "tif"), ("png", "png")] {

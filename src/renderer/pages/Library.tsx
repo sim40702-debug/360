@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { api, formatBytes, formatDate, formatGps, mp, url } from '../api';
 import { Icon } from '../components/icons';
+import { FolderDialog, FolderSelect, useFolders } from '../components/Folders';
 import { ProjectCard } from '../components/PanoCard';
 import { Empty, Modal, Seg } from '../components/ui';
 import { LangContext, useT } from '../i18n';
@@ -17,6 +18,25 @@ export default function Library() {
   const [renaming, setRenaming] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState<Project | null>(null);
   const [name, setName] = useState('');
+  const folders = useFolders();
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [folderDialog, setFolderDialog] = useState<'new' | 'rename' | 'delete' | null>(null);
+  const current = folders.find((f) => f.id === q.folder);
+  const openFolder = (folder: number | null) => { setQ({ ...q, folder }); setChecked(new Set()); setDetail(null); };
+  const move = async (ids: string[], folder: number | null) => {
+    try {
+      await api.libraryMove(ids, folder);
+      setChecked(new Set());
+      setDetail((d) => (d && ids.includes(d.id) ? { ...d, folderId: folder } : d));
+      bumpLibrary();
+      toast(t('folder.moved', { n: ids.length }), 'ok');
+    } catch (e) { toast(String(e), 'err'); }
+  };
+  const deleteFolder = async () => {
+    if (!current) return;
+    try { await api.folderDelete(current.id); setFolderDialog(null); openFolder(null); bumpLibrary(); }
+    catch (e) { toast(String(e), 'err'); }
+  };
 
   useEffect(() => {
     const h = setTimeout(() => api.libraryList(q).then(setItems).catch((e) => toast(String(e), 'err')), 120);
@@ -37,6 +57,16 @@ export default function Library() {
   return (
     <div className="page" data-testid="page-library">
       <div className="page-head"><div><h1>{t('nav.library')}</h1><p>{t('lib.count', { n: items?.length ?? 0 })}</p></div></div>
+      <div className="folders" data-testid="folders">
+        <button className={`folder${q.folder == null ? ' on' : ''}`} onClick={() => openFolder(null)}>{t('folder.all')}</button>
+        {folders.length > 0 && <button className={`folder${q.folder === 0 ? ' on' : ''}`} onClick={() => openFolder(0)}>{t('folder.none')}</button>}
+        {folders.map((f) => <button key={f.id} className={`folder${q.folder === f.id ? ' on' : ''}`} onClick={() => openFolder(f.id)} data-testid="folder"><Icon name="folder" size={15} /><span>{f.name}</span><em>{f.count}</em></button>)}
+        <button className="folder add" onClick={() => setFolderDialog('new')} data-testid="folder-new">+ {t('folder.new')}</button>
+        {current && <span className="row" style={{ marginLeft: 'auto' }}>
+          <button className="icon-btn" onClick={() => setFolderDialog('rename')} title={t('folder.rename')} aria-label={t('folder.rename')} data-testid="folder-rename"><Icon name="edit" size={16} /></button>
+          <button className="icon-btn" onClick={() => setFolderDialog('delete')} title={t('folder.delete')} aria-label={t('folder.delete')} data-testid="folder-delete"><Icon name="trash" size={16} /></button>
+        </span>}
+      </div>
       <div className="filters">
         <div className="row grow" style={{ position: 'relative', maxWidth: 380 }}>
           <input className="input grow" placeholder={t('lib.search')} value={q.search} onChange={(e) => setQ({ ...q, search: e.target.value })} style={{ paddingLeft: 32 }} data-testid="library-search" />
@@ -51,11 +81,26 @@ export default function Library() {
           <option value="name">{t('lib.sortName')}</option><option value="size">{t('lib.sortSize')}</option><option value="resolution">{t('lib.sortRes')}</option>
         </select>
       </div>
-      {items && items.length === 0 && <Empty icon="library">{q.search || q.kind !== 'all' || q.gps !== 'all' ? t('lib.empty') : t('lib.emptyAll')}</Empty>}
-      <div className="thumbs">{items?.map((p) => <ProjectCard key={p.id} p={p} onClick={() => setDetail(p)} selected={detail?.id === p.id} />)}</div>
+      {items && items.length === 0 && <Empty icon="library">{q.search || q.kind !== 'all' || q.gps !== 'all' ? t('lib.empty') : q.folder != null ? t('folder.empty') : t('lib.emptyAll')}</Empty>}
+      {checked.size > 0 && (
+        <div className="row card select-bar" data-testid="select-bar">
+          <b className="grow">{t('folder.selected', { n: checked.size })}</b>
+          <FolderSelect value={null} placeholder={t('folder.moveTo')} onChange={(f) => move([...checked], f)} testid="bulk-move" />
+          <button className="btn" onClick={() => setChecked(new Set())}>{t('common.cancel')}</button>
+        </div>
+      )}
+      <div className="thumbs">{items?.map((p) => <ProjectCard key={p.id} p={p} onClick={() => setDetail(p)} selected={checked.has(p.id)}
+        onCheck={() => setChecked((s) => { const n = new Set(s); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; })} />)}</div>
 
       {detail && <Detail p={detail} onClose={() => setDetail(null)} onOpen={() => openEditor(detail.id)} onExport={() => openExport([detail.id])}
-        onRename={() => { setName(detail.name); setRenaming(detail); }} onDelete={() => setDeleting(detail)} />}
+        onRename={() => { setName(detail.name); setRenaming(detail); }} onDelete={() => setDeleting(detail)} onMove={(f) => move([detail.id], f)} />}
+      {folderDialog === 'new' && <FolderDialog onClose={() => setFolderDialog(null)} onDone={openFolder} />}
+      {folderDialog === 'rename' && current && <FolderDialog folder={current} onClose={() => setFolderDialog(null)} />}
+      {folderDialog === 'delete' && current && (
+        <Modal title={t('folder.deleteTitle', { name: current.name })} onClose={() => setFolderDialog(null)} actions={<><button className="btn" onClick={() => setFolderDialog(null)}>{t('common.cancel')}</button><button className="btn danger" onClick={deleteFolder} data-testid="confirm-folder-delete">{t('common.delete')}</button></>}>
+          <p className="muted">{t('folder.deleteBody')}</p>
+        </Modal>
+      )}
 
       {renaming && (
         <Modal title={t('common.rename')} onClose={() => setRenaming(null)} actions={<><button className="btn" onClick={() => setRenaming(null)}>{t('common.cancel')}</button><button className="btn primary" onClick={doRename} disabled={!name.trim()}>{t('common.save')}</button></>}>
@@ -71,7 +116,7 @@ export default function Library() {
   );
 }
 
-function Detail({ p, onClose, onOpen, onExport, onRename, onDelete }: { p: Project; onClose: () => void; onOpen: () => void; onExport: () => void; onRename: () => void; onDelete: () => void }) {
+function Detail({ p, onClose, onOpen, onExport, onRename, onDelete, onMove }: { p: Project; onClose: () => void; onOpen: () => void; onExport: () => void; onRename: () => void; onDelete: () => void; onMove: (folder: number | null) => void }) {
   const t = useT();
   const lang = useContext(LangContext);
   const reveal = async () => { try { await revealItemInDir(await api.libraryMasterPath(p.id)); } catch { /* */ } };
@@ -86,6 +131,7 @@ function Detail({ p, onClose, onOpen, onExport, onRename, onDelete }: { p: Proje
       </div>
       <dl className="kv">
         <dt>{t('lib.kind')}</dt><dd>{t(p.kind === 'stitched' ? 'kind.stitched' : 'kind.imported')}</dd>
+        <dt>{t('folder.label')}</dt><dd><FolderSelect value={p.folderId ?? null} onChange={onMove} testid="detail-folder" /></dd>
         <dt>{t('lib.captured')}</dt><dd>{formatDate(p.captureDate, lang)}</dd>
         <dt>{t('lib.created')}</dt><dd>{formatDate(p.createdAt, lang)}</dd>
         <dt>{t('lib.resolution')}</dt><dd>{mp(p.width, p.height)}</dd>

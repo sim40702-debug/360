@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, formatBytes, formatDate, waitJob } from '../api';
 import { Icon } from '../components/icons';
+import { FolderSelect } from '../components/Folders';
 import { FileThumb } from '../components/PanoCard';
 import { Alert, Progress } from '../components/ui';
 import { useT, LangContext } from '../i18n';
@@ -17,6 +18,7 @@ export default function Import() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [forced, setForced] = useState<Set<string>>(new Set());
   const [over, setOver] = useState(false);
+  const [folder, setFolder] = useState<number | null>(null);
 
   const runScan = useCallback(async (paths: string[]) => {
     setBusy({ p: 0, label: t('import.scanning', { n: paths.length }) });
@@ -51,6 +53,7 @@ export default function Import() {
       const ev = await waitJob(id, (e) => setBusy({ p: e.progress, label: t('import.importing') }));
       if (ev.state === 'done') {
         const { projects, errors } = ev.result as { projects: { id: string }[]; errors: { path: string; message: string }[] };
+        if (folder !== null && projects.length) await api.libraryMove(projects.map((p) => p.id), folder).catch((e) => toast(String(e), 'err'));
         bumpLibrary();
         if (projects.length) toast(t('import.done', { n: projects.length }), 'ok');
         errors.forEach((e) => toast(e.message, 'err'));
@@ -101,8 +104,10 @@ export default function Import() {
           {scan.panoramas.length > 0 && (
             <div className="section">
               <div className="section-head">
-                <h2>{t('import.panoramas')}</h2><span className="badge accent">{scan.panoramas.length}</span>
+                <h2 style={{ whiteSpace: 'nowrap' }}>{t('import.panoramas')}</h2><span className="badge accent">{scan.panoramas.length}</span>
                 <span className="grow" />
+                <span className="small muted" style={{ whiteSpace: 'nowrap' }}>{t('folder.importInto')}</span>
+                <FolderSelect value={folder} onChange={setFolder} testid="import-folder" />
                 <button className="btn primary" disabled={!selected.size && !forced.size} onClick={doImport} data-testid="import-selected">{t('import.importSelected', { n: selected.size + forced.size })}</button>
               </div>
               <div className="thumbs">
