@@ -132,7 +132,7 @@ jobs:
           releaseBody: |
             Vedi [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
 
-            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
+            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre, segui il file *LEGGIMI* nel `.dmg`: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
             **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
 
             Progetto indipendente, non affiliato a DJI. Licenze dei componenti inclusi: cartella `licenses` dell'app.
@@ -155,7 +155,7 @@ jobs:
           releaseBody: |
             Vedi [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
 
-            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
+            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre, segui il file *LEGGIMI* nel `.dmg`: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
             **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
 
             Progetto indipendente, non affiliato a DJI. Licenze dei componenti inclusi: cartella `licenses` dell'app.
@@ -177,6 +177,22 @@ jobs:
             else
               echo "::warning::$T: app non notarizzata, al primo avvio macOS chiederà «Apri comunque»."
             fi
+          done
+
+      # senza Developer ID macOS blocca il primo avvio: rifà i .dmg con le istruzioni di sblocco
+      # e sostituisce quelli caricati da tauri-action (gli aggiornamenti usano .app.tar.gz, non cambiano)
+      - name: Istruzioni di sblocco nei .dmg
+        if: runner.os == 'macOS' && env.HAS_APPLE_CERT != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          bash scripts/make-dmg.sh
+          for ARCH in aarch64 x64; do
+            DMG="Sphere.Studio_${VERSION}_${ARCH}.dmg"
+            mv "release/Sphere Studio_${VERSION}_${ARCH}.dmg" "$DMG"
+            gh release upload "v$VERSION" "$DMG" --clobber
           done
 
       - name: Versione portabile Windows

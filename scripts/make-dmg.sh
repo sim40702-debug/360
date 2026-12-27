@@ -10,11 +10,17 @@ for T in aarch64-apple-darwin x86_64-apple-darwin; do
   [ -d "$APP" ] || { echo "• $T: bundle assente, salto"; continue; }
   ARCH=$([ "$T" = aarch64-apple-darwin ] && echo aarch64 || echo x64)
   OUT="release/Sphere Studio_${VERSION}_${ARCH}.dmg"
-  STAGE=$(mktemp -d)
+  STAGE=$(mktemp -d); chmod 755 "$STAGE"
   cp -R "$APP" "$STAGE/"
-  # firma ad-hoc dell'intero bundle se non è già firmato con un Developer ID
-  if ! codesign -dv "$STAGE/Sphere Studio.app" 2>&1 | grep -q "Authority=Developer ID"; then
-    codesign --force --deep --sign - "$STAGE/Sphere Studio.app"
+  # firma ad-hoc solo se il bundle non ha già una firma valida
+  if ! codesign --verify --deep --strict "$STAGE/Sphere Studio.app" 2>/dev/null; then
+    codesign --force --deep --options runtime --sign - "$STAGE/Sphere Studio.app"
+  fi
+  # senza Developer ID macOS blocca il primo avvio: istruzioni accanto all'app
+  # (BOM iniziale: TextEdit riconosce così gli accenti UTF-8)
+  SIGN_INFO=$(codesign -dvv "$STAGE/Sphere Studio.app" 2>&1)
+  if [[ "$SIGN_INFO" != *"Authority=Developer ID"* ]]; then
+    { printf '\xef\xbb\xbf'; cat scripts/dmg-leggimi.txt; } > "$STAGE/LEGGIMI - Come aprire l'app.txt"
   fi
   ln -s /Applications "$STAGE/Applications"
   rm -f "$OUT"
