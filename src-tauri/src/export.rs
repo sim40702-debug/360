@@ -74,7 +74,7 @@ fn exif_for(lib: &Library, p: &Project, prep: &Prepared, preserve: bool) -> Vec<
     from_master.unwrap_or_else(|| {
         jpegmeta::build_exif(&jpegmeta::ExifInput {
             model: p.camera_model.clone(),
-            software: Some("DJI Sphere Studio".into()),
+            software: Some("Sphere Studio".into()),
             date_time: p.capture_date.as_deref().and_then(|d| chrono::NaiveDateTime::parse_from_str(d, "%Y-%m-%dT%H:%M:%S").ok()),
             width: Some(w),
             height: Some(h),
@@ -93,7 +93,7 @@ pub fn export_image(lib: &Library, p: &Project, o: &ExportOptions, progress: &dy
     let dest = PathBuf::from(&o.destination);
     let bytes = match o.format.as_str() {
         "jpg" => {
-            let exif = exif_for(lib, p, &prep, o.preserve_exif.unwrap_or(true));
+            let exif = exif_for(lib, p, &prep, o.preserve_exif.unwrap_or(false));
             imageio::encode_jpeg(&prep.img, o.jpeg_quality.unwrap_or(92), &[exif, jpegmeta::xmp_segment(&xmp)])?
         }
         "tiff" => imageio::encode_tiff(&prep.img, Some(&xmp), o.tiff_compression.as_deref() != Some("none"))?,
@@ -172,7 +172,7 @@ pub fn export_html(lib: &Library, p: &Project, o: &ExportOptions, progress: &dyn
         "src": format!("data:image/jpeg;base64,{}", base64::engine::general_purpose::STANDARD.encode(&jpg)),
         "crop": prep.crop,
         "view": prep.view,
-        "generator": format!("DJI Sphere Studio {}", env!("CARGO_PKG_VERSION")),
+        "generator": format!("Sphere Studio {}", env!("CARGO_PKG_VERSION")),
     });
     progress(0.75, "scrittura");
     std::fs::write(folder.join("pano-data.js"), format!("window.__PANO__ = {};\n", data))?;
@@ -182,7 +182,7 @@ pub fn export_html(lib: &Library, p: &Project, o: &ExportOptions, progress: &dyn
     std::fs::write(
         folder.join("LEGGIMI.txt"),
         format!(
-            "{title}\r\n\r\nApri index.html con un doppio clic: il panorama a 360° si naviga nel browser (Chrome, Edge, Safari, Firefox), senza connessione Internet.\r\nTrascina con il mouse o le dita per guardarti intorno, rotella o pizzico per lo zoom, F per lo schermo intero.\r\n\r\npanorama.jpg è l'immagine equirettangolare con metadati GPano, apribile anche in altri visualizzatori 360°.\r\n\r\nCreato con DJI Sphere Studio.\r\n"
+            "{title}\r\n\r\nApri index.html con un doppio clic: il panorama a 360° si naviga nel browser (Chrome, Edge, Safari, Firefox), senza connessione Internet.\r\nTrascina con il mouse o le dita per guardarti intorno, rotella o pizzico per lo zoom, F per lo schermo intero.\r\n\r\npanorama.jpg è l'immagine equirettangolare con metadati GPano, apribile anche in altri visualizzatori 360°.\r\n\r\nCreato con Sphere Studio.\r\n"
         ),
     )?;
     let mut outs = vec![folder.join("index.html")];
@@ -246,7 +246,10 @@ fn ffmpeg_cmd(path: &Path) -> Command {
 pub fn ffmpeg_info() -> (Option<PathBuf>, bool, Option<String>) {
     let Some(p) = ffmpeg_path() else { return (None, false, None) };
     let enc = ffmpeg_cmd(&p).args(["-hide_banner", "-encoders"]).output().ok();
-    let h265 = enc.map(|o| String::from_utf8_lossy(&o.stdout).contains("libx265")).unwrap_or(false);
+    let h265 = enc.map(|o| {
+        let s = String::from_utf8_lossy(&o.stdout).into_owned();
+        s.contains("libx265") || s.contains("hevc_videotoolbox")
+    }).unwrap_or(false);
     let ver = ffmpeg_cmd(&p)
         .arg("-version")
         .output()
@@ -315,7 +318,15 @@ pub fn export_mp4(lib: &Library, projects: &[Project], o: &ExportOptions, progre
     }
     filter.push_str(&format!("[{last}]null[vout]"));
     args.extend(["-filter_complex".into(), filter, "-map".into(), "[vout]".into()]);
-    if codec == "h265" {
+    if cfg!(target_os = "macos") {
+        // macOS: codificatori di sistema (VideoToolbox), così ffmpeg resta LGPL e ridistribuibile
+        let h265 = codec == "h265";
+        let bpp = if h265 { 0.10 } else { 0.16 };
+        let bitrate = (width as f64 * height as f64 * fps as f64 * bpp) as u64;
+        args.extend(["-c:v", if h265 { "hevc_videotoolbox" } else { "h264_videotoolbox" }, "-allow_sw", "1", "-b:v"].iter().map(|s| s.to_string()));
+        args.push(bitrate.to_string());
+        args.extend(if h265 { ["-tag:v", "hvc1"] } else { ["-profile:v", "high"] }.iter().map(|s| s.to_string()));
+    } else if codec == "h265" {
         args.extend(["-c:v", "libx265", "-preset", "medium", "-crf", "20", "-tag:v", "hvc1", "-x265-params", "log-level=error"].iter().map(|s| s.to_string()));
     } else {
         args.extend(["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high"].iter().map(|s| s.to_string()));
@@ -373,7 +384,7 @@ pub fn export_mp4(lib: &Library, projects: &[Project], o: &ExportOptions, progre
 }
 
 fn tempdir_in_cache() -> Result<PathBuf> {
-    let d = std::env::temp_dir().join(format!("dji-sphere-studio-{}", uuid::Uuid::new_v4().simple()));
+    let d = std::env::temp_dir().join(format!("sphere-studio-app-{}", uuid::Uuid::new_v4().simple()));
     std::fs::create_dir_all(&d)?;
     Ok(d)
 }

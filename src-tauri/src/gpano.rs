@@ -43,16 +43,16 @@ pub fn build_gpano_xmp(g: &GPanoInput) -> String {
     if let Some(d) = &g.first_photo_date {
         props.push(("GPano:FirstPhotoDate", esc(d)));
     }
-    props.push(("GPano:StitchingSoftware", "DJI Sphere Studio".into()));
+    props.push(("GPano:StitchingSoftware", "Sphere Studio".into()));
     let body: String = props.iter().map(|(k, v)| format!("   <{k}>{v}</{k}>\n")).collect();
     format!(
         "<?xpacket begin=\"\u{FEFF}\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n\
-<x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"DJI Sphere Studio\">\n\
+<x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"Sphere Studio\">\n\
  <rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n\
   <rdf:Description rdf:about=\"\"\n\
     xmlns:GPano=\"http://ns.google.com/photos/1.0/panorama/\"\n\
     xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\">\n\
-   <xmp:CreatorTool>DJI Sphere Studio</xmp:CreatorTool>\n{body}  </rdf:Description>\n\
+   <xmp:CreatorTool>Sphere Studio</xmp:CreatorTool>\n{body}  </rdf:Description>\n\
  </rdf:RDF>\n\
 </x:xmpmeta>\n\
 <?xpacket end=\"w\"?>"

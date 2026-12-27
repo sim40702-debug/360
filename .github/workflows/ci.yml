@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-latest, windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -34,10 +34,27 @@ jobs:
       - name: Dipendenze npm
         run: npm ci
 
+      - name: Librerie di sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev libxdo-dev patchelf file
+
+      - name: ffmpeg già compilato (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/cache@v4
+        with:
+          path: src-tauri/binaries
+          key: ffmpeg-ci-${{ hashFiles('scripts/build-ffmpeg-mac.sh', 'scripts/fetch-ffmpeg.mjs') }}
+
       - name: ffmpeg (sidecar)
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then node scripts/fetch-ffmpeg.mjs win32-x64; else node scripts/fetch-ffmpeg.mjs darwin-arm64; fi
+          case "$RUNNER_OS" in
+            Windows) node scripts/fetch-ffmpeg.mjs win32-x64 ;;
+            Linux)   node scripts/fetch-ffmpeg.mjs linux-x64 ;;
+            *)       node scripts/fetch-ffmpeg.mjs darwin-arm64 ;;
+          esac
 
       - name: Typecheck
         run: npm run typecheck
@@ -50,3 +67,14 @@ jobs:
 
       - name: Test Rust (stitching, metadati, esportazione)
         run: cargo test --release --manifest-path src-tauri/Cargo.toml
+
+      # prova che l'app si impacchetti davvero su ogni sistema; non pubblica nulla
+      - name: Creazione dell'app
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) B=nsis ;;
+            Linux)   B=appimage ;;
+            *)       B=app ;;
+          esac
+          npx tauri build --bundles "$B" --config '{"bundle":{"createUpdaterArtifacts":false}}'

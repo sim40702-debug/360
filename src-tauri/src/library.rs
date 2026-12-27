@@ -262,7 +262,7 @@ impl Library {
                     jpegmeta::build_exif(&jpegmeta::ExifInput {
                         make: first.and_then(|m| m.make.clone()),
                         model: first.and_then(|m| m.model.clone()),
-                        software: Some("DJI Sphere Studio".into()),
+                        software: Some("Sphere Studio".into()),
                         width: Some(w),
                         height: Some(h),
                         gps: first.and_then(|m| m.gps).map(|g| (g.lat, g.lon, g.alt)),
@@ -327,6 +327,6 @@ impl Library {
 
 pub mod log {
     pub fn warn(msg: &str) {
-        eprintln!("[DJI Sphere Studio] {msg}");
+        eprintln!("[Sphere Studio] {msg}");
     }
 }

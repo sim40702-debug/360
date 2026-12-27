@@ -1,6 +1,22 @@
 # Changelog
 
-Tutte le modifiche rilevanti di DJI Sphere Studio. Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
+Tutte le modifiche rilevanti di Sphere Studio. Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
+
+## [Non rilasciato]
+
+### Aggiunto
+- Notifica quando esce una nuova versione, solo se la accetti al primo avvio o nelle Impostazioni.
+- Versione per Linux (AppImage x64).
+- Testi delle licenze dei componenti inclusi, nella cartella `licenses` dell'app.
+
+### Modificato
+- L'app si chiama ora **Sphere Studio**. La libreria creata con la 0.1.0 viene spostata automaticamente.
+- Senza il tuo consenso l'app non si collega a Internet. Chi ha già salvato le impostazioni mantiene la propria scelta sugli aggiornamenti.
+- I JPG esportati non contengono più la posizione GPS, a meno di attivare l'opzione in Esporta.
+- Video MP4 su macOS: codifica H.264/H.265 di sistema.
+
+### Corretto
+- ffmpeg sostituito con build ridistribuibili: quella per Mac Apple Silicon della 0.1.0 conteneva parti non ridistribuibili. Ora funziona da macOS 11 ed è molto più leggera.
 
 ## [0.1.0] - 2026-12-24
 

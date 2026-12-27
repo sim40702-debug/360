@@ -1,12 +1,12 @@
-# DJI Sphere Studio
+# Sphere Studio
 
 [![CI](https://github.com/sim40702-debug/360/actions/workflows/ci.yml/badge.svg)](https://github.com/sim40702-debug/360/actions/workflows/ci.yml) [![Licenza: MIT](https://img.shields.io/badge/licenza-MIT-blue.svg)](LICENSE)
 
 **Software libero e open source** (licenza MIT): gratuito per tutti, codice completo in questo repository. **[⬇ Scarica l'ultima versione](https://github.com/sim40702-debug/360/releases/latest)**
 
-Applicazione desktop per **macOS** e **Windows** per importare, assemblare, esplorare ed esportare le fotografie panoramiche sferiche 360° dei droni DJI, ottimizzata per **DJI Mini 4 Pro**.
+Applicazione desktop per **macOS**, **Windows** e **Linux** per importare, assemblare, esplorare ed esportare fotografie panoramiche sferiche 360°. Compatibile con le foto dei droni DJI, provata in particolare con i file di DJI Mini 4 Pro.
 
-Tutta l'elaborazione avviene **sul tuo computer**: niente account, niente cloud, nessun caricamento e nessuna raccolta di dati. L'unica connessione è la verifica degli aggiornamenti su GitHub, disattivabile. Gli originali non vengono mai modificati.
+Tutta l'elaborazione avviene **sul tuo computer**: niente account, niente cloud, nessun caricamento e nessuna raccolta di dati. L'app si collega a Internet solo se cerchi gli aggiornamenti su GitHub o accetti gli avvisi di nuova versione. Gli originali non vengono mai modificati.
 
 > DJI è un marchio di SZ DJI Technology Co., Ltd. Questo progetto è indipendente e non è affiliato a DJI.
 
@@ -37,15 +37,25 @@ Anteprima di macOS e Foto di Windows **non** offrono la navigazione sferica, qui
 Scarica gli installer dalla pagina **Releases** del repository.
 
 ### macOS (11 Big Sur o successivo)
-- `DJI Sphere Studio_<versione>_aarch64.dmg`: Mac Apple Silicon (M1/M2/M3/M4)
-- `DJI Sphere Studio_<versione>_x64.dmg`: Mac Intel
+- `Sphere Studio_<versione>_aarch64.dmg`: Mac Apple Silicon (M1/M2/M3/M4)
+- `Sphere Studio_<versione>_x64.dmg`: Mac Intel
 
-Apri il `.dmg` e trascina l'app in **Applicazioni**.
-Se la build non è firmata con un certificato *Developer ID* e notarizzata, al primo avvio macOS la blocca. In quel caso: tasto destro sull'app → **Apri** → **Apri**, oppure *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*.
+Non sai quale Mac hai? Menu Apple (in alto a sinistra) → **Informazioni su questo Mac**: se c'è scritto *Chip Apple M…* scarica `aarch64`, se c'è scritto *Processore Intel* scarica `x64`.
+
+1. Apri il `.dmg` e trascina l'app in **Applicazioni**.
+2. Apri l'app da **Applicazioni** (non dalla finestra del `.dmg`).
+
+#### macOS dice che non può verificare l'app?
+Succede perché questa versione non è ancora firmata e notarizzata da Apple. Si sblocca una volta sola:
+1. Prova ad aprire l'app e chiudi l'avviso con **Fine** (non scegliere *Sposta nel Cestino*).
+2. Apri **Impostazioni di Sistema → Privacy e sicurezza** e scorri fino a **Sicurezza**.
+3. Accanto a "Sphere Studio" premi **Apri comunque** e conferma con la password del Mac. Il pulsante resta visibile per circa un'ora dal tentativo di apertura.
+
+Da macOS 15 Sequoia in poi il vecchio metodo *tasto destro → Apri* non basta più. Scarica l'app solo dalla [pagina ufficiale delle release](https://github.com/sim40702-debug/360/releases).
 
 ### Windows 10 / 11 (64 bit)
-- `DJI Sphere Studio_<versione>_x64-setup.exe`: installer (italiano/inglese). Installa anche WebView2, se manca.
-- `DJI.Sphere.Studio_<versione>_x64_portable.zip`: versione **portabile**, senza installazione. Estrai la cartella e avvia `DJI Sphere Studio.exe`, tenendo `ffmpeg.exe` nella stessa cartella (serve per i video MP4).
+- `Sphere Studio_<versione>_x64-setup.exe`: installer (italiano/inglese). Installa anche WebView2, se manca.
+- `Sphere.Studio_<versione>_x64_portable.zip`: versione **portabile**, senza installazione. Estrai la cartella e avvia `Sphere Studio.exe`, tenendo `ffmpeg.exe` nella stessa cartella (serve per i video MP4).
 
 #### Windows dice che è un virus o blocca l'app?
 È un **falso allarme** dovuto al fatto che l'app è nuova e **non è firmata digitalmente**: un certificato di firma del codice costa centinaia di euro l'anno e il progetto, gratuito, per ora non lo ha.
@@ -53,16 +63,21 @@ Se la build non è firmata con un certificato *Developer ID* e notarizzata, al p
 - **Microsoft Defender** segnala una minaccia: scarica i file solo dalla [pagina ufficiale delle release](https://github.com/sim40702-debug/360/releases). Puoi verificarli su [VirusTotal](https://www.virustotal.com) e segnalare il falso positivo a Microsoft dalla [pagina di invio file](https://www.microsoft.com/wdsi/filesubmission).
 - Il codice è tutto pubblico e gli installer sono compilati automaticamente da GitHub Actions a partire da questo codice: chiunque può controllare cosa fa l'app.
 
+### Linux (x64)
+- `Sphere Studio_<versione>_amd64.AppImage`: un solo file, senza installazione. Rendilo eseguibile (*Proprietà → Permessi*, oppure `chmod +x`) e aprilo con un doppio clic. Se non parte su Ubuntu recente, installa `libfuse2`.
+
 ### Aggiornamenti da GitHub
 L'app cerca le nuove versioni nelle **Releases** di [github.com/sim40702-debug/360](https://github.com/sim40702-debug/360/releases):
-- **all'avvio**, in automatico: se c'è una versione nuova compare un avviso nella barra laterale. Si disattiva in *Impostazioni → Aggiornamenti → Cerca aggiornamenti all'avvio*;
+- **con una notifica**, se al primo avvio rispondi *Sì, avvisami* (o lo attivi in *Impostazioni → Aggiornamenti*): l'app controlla all'avvio e una volta al giorno;
 - **quando vuoi**, con *Impostazioni → Aggiornamenti → Verifica aggiornamenti*.
+
+Se rispondi *No, resta offline* l'app non si collega mai da sola.
 
 Con **Scarica e installa** l'app scarica l'aggiornamento, lo installa e si riavvia da sola. **Apri le versioni su GitHub** apre la pagina delle release nel browser.
 Gli aggiornamenti sono firmati: l'app rifiuta pacchetti con una firma non valida. La verifica legge solo il file `latest.json` della release e non invia fotografie né dati personali.
 
 ### Disinstallazione
-**Impostazioni → Disinstallazione → Disinstalla DJI Sphere Studio**, con doppia conferma. Rimuove impostazioni, cache e dati dell'app, poi:
+**Impostazioni → Disinstallazione → Disinstalla Sphere Studio**, con doppia conferma. Rimuove impostazioni, cache e dati dell'app, poi:
 - **macOS**: sposta l'app nel Cestino;
 - **Windows (installer)**: avvia il programma di disinstallazione in modalità silenziosa;
 - **Windows (portabile)**: elimina l'eseguibile alla chiusura.
@@ -99,11 +114,12 @@ Puoi scegliere se spostare nel Cestino anche la libreria dei panorami o conserva
 ### Comandi
 ```bash
 npm ci                     # dipendenze
-npm run ffmpeg:fetch       # scarica ffmpeg statico (sidecar) per macOS arm64/x64 e Windows x64
+npm run ffmpeg:fetch       # prepara ffmpeg per il tuo computer (su Mac lo compila)
 npm run testdata           # genera i file di prova in testdata/ (set Sphere sintetici, panorami, casi d'errore)
 npm run dev                # avvia l'app in sviluppo (Tauri + Vite)
 npm test                   # test frontend (Vitest) + test Rust
 npm run typecheck          # controllo dei tipi TypeScript
+npm run licenses           # aggiorna l'elenco delle licenze delle librerie
 npm run ui:mock            # interfaccia nel browser con backend simulato (http://localhost:1421)
 ```
 
@@ -122,11 +138,11 @@ Poi, dalla cartella del progetto:
 npm run build:mac
 ```
 Lo script controlla i requisiti, scarica ffmpeg, compila le versioni **Apple Silicon** e **Intel** e crea i `.dmg` in `release/`:
-- `release/DJI Sphere Studio_<versione>_aarch64.dmg`
-- `release/DJI Sphere Studio_<versione>_x64.dmg`
+- `release/Sphere Studio_<versione>_aarch64.dmg`
+- `release/Sphere Studio_<versione>_x64.dmg`
 
 Per compilare una sola architettura (più veloce): `npm run build:mac -- arm` oppure `npm run build:mac -- intel`. La prima compilazione richiede alcuni minuti, le successive molto meno.
-Apri il `.dmg`, trascina l'app in Applicazioni e al primo avvio usa tasto destro → **Apri**.
+Apri il `.dmg`, trascina l'app in Applicazioni e aprila.
 
 ### Altre build
 ```bash
@@ -142,7 +158,7 @@ npx tauri build --target x86_64-pc-windows-msvc
 1. Nel repository GitHub aggiungi in *Settings → Secrets and variables → Actions*:
    - `TAURI_SIGNING_PRIVATE_KEY`: contenuto di `~/.tauri/dji-sphere-studio.key` (**obbligatorio**)
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: password della chiave (vuota se non impostata)
-   - facoltativi, per firmare e notarizzare su macOS: `APPLE_CERTIFICATE` (.p12 *Developer ID Application* in base64), `APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD` (password specifica per l'app), `APPLE_TEAM_ID`
+   - facoltativi, per firmare e notarizzare su macOS: `APPLE_CERTIFICATE` (.p12 *Developer ID Application* in base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD` (password specifica per l'app), `APPLE_TEAM_ID`
 2. Aggiorna `CHANGELOG.md`, poi:
    ```bash
    npm run release -- 0.1.0
@@ -170,6 +186,6 @@ Per la struttura del codice e le scelte tecniche vedi [docs/ARCHITETTURA.md](doc
 Segnalazioni e proposte sono benvenute nelle [Issues](https://github.com/sim40702-debug/360/issues); le modifiche al codice tramite pull request. Prima di inviarle esegui `npm test`.
 
 ## Licenza
-DJI Sphere Studio è software libero distribuito con licenza **[MIT](LICENSE)**: puoi usarlo, copiarlo, modificarlo e ridistribuirlo liberamente, anche per scopi commerciali, mantenendo l'avviso di copyright.
+Sphere Studio è software libero distribuito con licenza **[MIT](LICENSE)**: puoi usarlo, copiarlo, modificarlo e ridistribuirlo liberamente, anche per scopi commerciali, mantenendo l'avviso di copyright.
 
-Componenti di terze parti: Tauri, React, Three.js e i crate Rust (licenze MIT/Apache-2.0); ffmpeg (build statiche *ffmpeg-static*, licenza GPL), incluso come programma separato e non modificato.
+Componenti di terze parti: Tauri, React, Three.js e altre librerie con licenze libere, elencate in [LIBRERIE.txt](src-tauri/licenses/LIBRERIE.txt). ffmpeg è incluso come programma separato e non modificato: LGPL su macOS, GPL v3 su Windows e Linux, con i riferimenti ai sorgenti in [FFMPEG.txt](src-tauri/licenses/FFMPEG.txt). Tutti i testi sono anche nella cartella `licenses` dell'app.

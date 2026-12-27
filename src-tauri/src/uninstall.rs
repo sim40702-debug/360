@@ -3,6 +3,7 @@
 //! - Windows (installer NSIS): rimuove i dati scelti e avvia `uninstall.exe` in modalità silenziosa.
 //! - Windows (portabile): rimuove i dati e apre la cartella dell'app, da eliminare a mano.
 //! - Windows (versione portabile): rimuove i dati e fa eliminare l'eseguibile dopo la chiusura.
+//! - Linux (AppImage): rimuove i dati e sposta il file AppImage nel Cestino.
 //! - macOS: rimuove dati, cache, preferenze e stato salvato, sposta l'app nel Cestino.
 //!
 //! La libreria dei panorami (se scelta) va nel Cestino/Cestino di Windows: resta recuperabile.
@@ -62,6 +63,11 @@ fn data_dirs(app: &AppHandle) -> Vec<PathBuf> {
 
 /// Bundle .app (macOS) o cartella di installazione (Windows).
 fn install_location() -> Option<PathBuf> {
+    // Linux: il file AppImage, non la cartella temporanea in cui viene montato
+    #[cfg(target_os = "linux")]
+    if let Some(f) = std::env::var_os("APPIMAGE") {
+        return Some(PathBuf::from(f));
+    }
     let exe = std::env::current_exe().ok()?;
     #[cfg(target_os = "macos")]
     {
@@ -88,6 +94,8 @@ pub fn plan(app: &AppHandle, library: &Path) -> UninstallPlan {
             Some(_) => (true, None, "nsis".into()),
             None => (true, None, "portable".into()),
         }
+    } else if std::env::var_os("APPIMAGE").is_some() {
+        (true, None, "appimage".into())
     } else {
         (false, Some("Piattaforma non supportata.".into()), "none".into())
     };
@@ -140,8 +148,8 @@ pub fn run(app: &AppHandle, library: &Path, remove_library: bool) -> Result<()> 
     // 3. applicazione
     let loc = install_location().ok_or_else(|| anyhow!("percorso dell'app non trovato"))?;
     match pl.method.as_str() {
-        "mac-trash" => {
-            trash::delete(&loc).map_err(|e| anyhow!("Impossibile spostare l'app nel Cestino ({e}). Trascinala manualmente nel Cestino da Applicazioni."))?;
+        "mac-trash" | "appimage" => {
+            trash::delete(&loc).map_err(|e| anyhow!("Impossibile spostare l'app nel Cestino ({e}). Spostala a mano nel Cestino."))?;
         }
         "nsis" => {
             let un = loc.join("uninstall.exe");

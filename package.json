@@ -1,9 +1,9 @@
 {
-  "name": "dji-sphere-studio",
-  "productName": "DJI Sphere Studio",
+  "name": "sphere-studio-app",
+  "productName": "Sphere Studio",
   "version": "0.1.0",
   "description": "Gestione, assemblaggio, visualizzazione ed esportazione di panorami 360° DJI",
-  "author": "DJI Sphere Studio",
+  "author": "Sphere Studio",
   "license": "MIT",
   "scripts": {
     "dev": "tauri dev",
@@ -21,6 +21,7 @@
     "build:viewer": "vite build -c vite.viewer.config.ts",
     "ui:mock": "vite -c tests/ui/vite.mock.config.ts",
     "release": "node scripts/release.mjs",
+    "licenses": "node scripts/licenses.mjs",
     "dist:dmg": "bash scripts/make-dmg.sh",
     "build:mac": "bash scripts/build-mac.sh"
   },
@@ -46,6 +47,7 @@
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-notification": "^2.8.1",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1"

@@ -22,11 +22,11 @@ json('package.json', (o) => { o.version = version; });
 json('src-tauri/tauri.conf.json', (o) => { o.version = version; });
 writeFileSync('src-tauri/Cargo.toml', readFileSync('src-tauri/Cargo.toml', 'utf8').replace(/^version = ".*"$/m, `version = "${version}"`));
 sh('npm install --package-lock-only --ignore-scripts');
-sh('cargo update --manifest-path src-tauri/Cargo.toml -p dji-sphere-studio');
+sh('cargo update --manifest-path src-tauri/Cargo.toml -p sphere-studio-app');
 
 sh('git add package.json package-lock.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock');
 sh(`git commit -m "Release v${version}"`);
-sh(`git tag -a v${version} -m "DJI Sphere Studio v${version}"`);
+sh(`git tag -a v${version} -m "Sphere Studio v${version}"`);
 console.log(`✓ Versione ${version} pronta (commit + tag v${version}).`);
 console.log(`  Per pubblicarla:  git push && git push origin v${version}`);
 console.log('  GitHub Actions creerà una release in bozza con gli installer: controllala e pubblicala.');

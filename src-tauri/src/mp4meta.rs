@@ -7,7 +7,7 @@ const SPHERICAL_UUID: [u8; 16] = [0xff, 0xcc, 0x82, 0x63, 0xf8, 0x55, 0x4a, 0x93
 const CONTAINERS: &[&[u8; 4]] = &[b"moov", b"trak", b"mdia", b"minf", b"stbl"];
 
 pub fn spherical_v1_xml() -> String {
-    "<?xml version=\"1.0\"?><rdf:SphericalVideo xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:GSpherical=\"http://ns.google.com/videos/1.0/spherical/\"><GSpherical:Spherical>true</GSpherical:Spherical><GSpherical:Stitched>true</GSpherical:Stitched><GSpherical:StitchingSoftware>DJI Sphere Studio</GSpherical:StitchingSoftware><GSpherical:ProjectionType>equirectangular</GSpherical:ProjectionType></rdf:SphericalVideo>".into()
+    "<?xml version=\"1.0\"?><rdf:SphericalVideo xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:GSpherical=\"http://ns.google.com/videos/1.0/spherical/\"><GSpherical:Spherical>true</GSpherical:Spherical><GSpherical:Stitched>true</GSpherical:Stitched><GSpherical:StitchingSoftware>Sphere Studio</GSpherical:StitchingSoftware><GSpherical:ProjectionType>equirectangular</GSpherical:ProjectionType></rdf:SphericalVideo>".into()
 }
 
 fn rd32(b: &[u8], o: usize) -> u32 {
@@ -27,7 +27,7 @@ fn full_box(typ: &[u8; 4], payload: &[u8]) -> Vec<u8> {
 
 pub fn v2_boxes() -> Vec<u8> {
     let st3d = full_box(b"st3d", &[0]); // mono
-    let mut svhd_p = b"DJI Sphere Studio".to_vec();
+    let mut svhd_p = b"Sphere Studio".to_vec();
     svhd_p.push(0);
     let svhd = full_box(b"svhd", &svhd_p);
     let prhd = full_box(b"prhd", &[0u8; 12]); // yaw, pitch, roll = 0

@@ -2,6 +2,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { check, type Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
+import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 
 export type UpdateState =
   | { k: 'idle' } | { k: 'checking' } | { k: 'none'; at: Date }
@@ -12,9 +13,18 @@ interface Ctx { state: UpdateState; checkNow: () => Promise<void>; install: () =
 const UpdatesCtx = createContext<Ctx>(null as any);
 export const useUpdates = () => useContext(UpdatesCtx);
 
-export function UpdatesProvider({ children, autoCheck, onFound }: { children: ReactNode; autoCheck: boolean | undefined; onFound: (version: string) => void }) {
+/** Notifica di sistema; se l'utente l'ha negata restano l'avviso nella barra laterale e il messaggio nell'app. */
+async function notify(title: string, body: string) {
+  try {
+    if (await isPermissionGranted() || await requestPermission() === 'granted') sendNotification({ title, body });
+  } catch { /* notifiche non disponibili */ }
+}
+
+const DAY = 24 * 3600 * 1000;
+
+export function UpdatesProvider({ children, autoCheck, onFound, notice }: { children: ReactNode; autoCheck: boolean | undefined; onFound: (version: string) => void; notice: (version: string) => { title: string; body: string } }) {
   const [state, setState] = useState<UpdateState>({ k: 'idle' });
-  const started = useRef(false);
+  const notified = useRef('');
 
   const checkNow = useCallback(async () => {
     setState({ k: 'checking' });
@@ -25,18 +35,24 @@ export function UpdatesProvider({ children, autoCheck, onFound }: { children: Re
     } catch (e) { setState({ k: 'error', msg: String(e) }); }
   }, [onFound]);
 
-  // controllo automatico una sola volta, qualche secondo dopo l'avvio; gli errori (es. offline) restano silenziosi
+  // solo se l'utente l'ha chiesto: qualche secondo dopo l'avvio e poi una volta al giorno; gli errori (es. offline) restano silenziosi
   useEffect(() => {
-    if (!autoCheck || started.current) return;
-    started.current = true;
-    const t = setTimeout(async () => {
+    if (!autoCheck) return;
+    const run = async () => {
       try {
         const u = await check();
-        if (u) { setState({ k: 'available', update: u }); onFound(u.version); }
-      } catch { /* nessuna rete: si riproverà al prossimo avvio */ }
-    }, 4000);
-    return () => clearTimeout(t);
-  }, [autoCheck, onFound]);
+        if (!u || notified.current === u.version) return;
+        notified.current = u.version;
+        setState((s) => (s.k === 'installing' ? s : { k: 'available', update: u }));
+        onFound(u.version);
+        const n = notice(u.version);
+        await notify(n.title, n.body);
+      } catch { /* nessuna rete: si riproverà */ }
+    };
+    const t = setTimeout(run, 4000);
+    const i = setInterval(run, DAY);
+    return () => { clearTimeout(t); clearInterval(i); };
+  }, [autoCheck, onFound, notice]);
 
   const install = useCallback(async () => {
     if (state.k !== 'available') return;

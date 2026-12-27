@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "DJI Sphere Studio",
+  "productName": "Sphere Studio",
   "version": "0.1.0",
-  "identifier": "app.djispherestudio.desktop",
+  "identifier": "app.spherestudio.desktop",
   "build": {
     "beforeDevCommand": "npm run dev:web",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "DJI Sphere Studio",
+        "title": "Sphere Studio",
         "width": 1440,
         "height": 900,
         "minWidth": 1100,
@@ -33,12 +33,13 @@
     "targets": [
       "app",
       "dmg",
-      "nsis"
+      "nsis",
+      "appimage"
     ],
     "category": "Photography",
-    "shortDescription": "Panorami 360° per droni DJI",
+    "shortDescription": "Panorami 360° da drone",
     "longDescription": "Importa, assembla, visualizza ed esporta fotografie panoramiche 360° realizzate con droni DJI (DJI Mini 4 Pro e altri). Tutto offline.",
-    "copyright": "© 2026 DJI Sphere Studio. DJI è un marchio di SZ DJI Technology Co., Ltd.; questo software non è affiliato a DJI.",
+    "copyright": "© 2026 Sphere Studio. Progetto indipendente, non affiliato a DJI. DJI è un marchio di SZ DJI Technology Co., Ltd.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -78,9 +79,12 @@
       }
     },
     "createUpdaterArtifacts": true,
-    "publisher": "DJI Sphere Studio (open source)",
+    "publisher": "Sphere Studio (open source)",
     "homepage": "https://github.com/sim40702-debug/360",
-    "license": "MIT"
+    "license": "MIT",
+    "resources": {
+      "licenses/": "licenses/"
+    }
   },
   "plugins": {
     "updater": {
