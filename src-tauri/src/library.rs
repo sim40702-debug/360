@@ -48,6 +48,7 @@ impl Library {
                data TEXT NOT NULL
              );
              CREATE INDEX IF NOT EXISTS idx_projects_created ON projects(created_at);
+             CREATE TABLE IF NOT EXISTS folders (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL);
              CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
              INSERT OR IGNORE INTO meta(key, value) VALUES ('schema', '1');",
         )?;
@@ -99,6 +100,11 @@ impl Library {
             Some("without") => sql.push_str(" AND has_gps=0"),
             _ => {}
         }
+        match q.folder {
+            Some(0) => sql.push_str(" AND json_extract(data,'$.folderId') IS NULL"),
+            Some(id) => sql.push_str(&format!(" AND json_extract(data,'$.folderId')={id}")),
+            None => {}
+        }
         sql.push_str(match q.sort.as_deref() {
             Some("date-asc") => " ORDER BY COALESCE(capture_date, created_at) ASC",
             Some("name") => " ORDER BY name COLLATE NOCASE ASC",
@@ -129,6 +135,71 @@ impl Library {
         p.updated_at = now();
         self.save(&p)?;
         Ok(p)
+    }
+
+    pub fn folders(&self) -> Result<Vec<Folder>> {
+        let conn = self.conn.lock();
+        let mut st = conn.prepare(
+            "SELECT f.id, f.name, (SELECT COUNT(*) FROM projects p WHERE json_extract(p.data,'$.folderId')=f.id) FROM folders f",
+        )?;
+        let rows = st.query_map([], |r| Ok(Folder { id: r.get(0)?, name: r.get(1)?, count: r.get::<_, i64>(2)? as u64 }))?;
+        let mut v = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+        v.sort_by_key(|f| f.name.to_lowercase());
+        Ok(v)
+    }
+
+    /// Nome ripulito, non vuoto e non già usato (senza distinguere maiuscole e minuscole).
+    fn folder_name(&self, name: &str, except: Option<i64>) -> Result<String> {
+        let name: String = name.trim().chars().take(100).collect();
+        if name.is_empty() {
+            return Err(anyhow!("Il nome della cartella non può essere vuoto"));
+        }
+        if self.folders()?.iter().any(|f| Some(f.id) != except && f.name.to_lowercase() == name.to_lowercase()) {
+            return Err(anyhow!("Esiste già una cartella “{name}”"));
+        }
+        Ok(name)
+    }
+
+    pub fn folder_create(&self, name: &str) -> Result<Folder> {
+        let name = self.folder_name(name, None)?;
+        let conn = self.conn.lock();
+        conn.execute("INSERT INTO folders(name) VALUES (?1)", [&name])?;
+        Ok(Folder { id: conn.last_insert_rowid(), name, count: 0 })
+    }
+
+    pub fn folder_rename(&self, id: i64, name: &str) -> Result<()> {
+        let name = self.folder_name(name, Some(id))?;
+        if self.conn.lock().execute("UPDATE folders SET name=?1 WHERE id=?2", params![name, id])? == 0 {
+            return Err(anyhow!("Cartella non trovata"));
+        }
+        Ok(())
+    }
+
+    /// Elimina solo la cartella: i panorami che contiene restano nella libreria, senza cartella.
+    pub fn folder_delete(&self, id: i64) -> Result<()> {
+        let mut conn = self.conn.lock();
+        let tx = conn.transaction()?;
+        tx.execute("UPDATE projects SET data=json_remove(data,'$.folderId') WHERE json_extract(data,'$.folderId')=?1", [id])?;
+        tx.execute("DELETE FROM folders WHERE id=?1", [id])?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Mette i panorami in una cartella, oppure fuori da ogni cartella (`None`).
+    pub fn move_to_folder(&self, ids: &[String], folder: Option<i64>) -> Result<()> {
+        let mut conn = self.conn.lock();
+        let tx = conn.transaction()?;
+        if let Some(f) = folder {
+            let n: i64 = tx.query_row("SELECT COUNT(*) FROM folders WHERE id=?1", [f], |r| r.get(0))?;
+            if n == 0 {
+                return Err(anyhow!("Cartella non trovata"));
+            }
+        }
+        for id in ids {
+            tx.execute("UPDATE projects SET data=json_set(data,'$.folderId',?1) WHERE id=?2", params![folder, id])?;
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     pub fn update_view(&self, id: &str, edits: Edits, view: InitialView) -> Result<Project> {
@@ -237,6 +308,7 @@ impl Library {
                 view: InitialView::default(),
                 stitch_report: None,
                 heading: meta.gpano.as_ref().and_then(|g| g.heading).unwrap_or(0.0),
+                folder_id: None,
             };
             self.save(&p)?;
             Ok(p)
@@ -305,6 +377,7 @@ impl Library {
                 view: InitialView { yaw: (start_yaw + 540.0).rem_euclid(360.0) - 180.0, pitch: 0.0, fov: 90.0 },
                 stitch_report: Some(report.clone()),
                 heading: 0.0,
+                folder_id: None,
             };
             if w > MAX_DISPLAY_W {
                 let d = imageio::resize(img, MAX_DISPLAY_W, MAX_DISPLAY_W / 2);

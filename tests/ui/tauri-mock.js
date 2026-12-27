@@ -8,6 +8,7 @@
   const edits = { yaw: 0, pitch: 0, roll: 0, exposure: 0, contrast: 0, saturation: 0 };
   const mkProject = (id, name, kind) => ({ id, name, kind, createdAt: now, updatedAt: now, captureDate: '2026-06-14T18:32:05', masterFile: 'master.jpg', masterFormat: 'jpg', displayFile: 'display.jpg', previewFile: 'preview.jpg', thumbFile: 'thumb.jpg', width: 4096, height: 2048, fileSize: 3456789, crop: full, gps: { lat: 46.0037, lon: 8.9511, alt: 412 }, cameraModel: 'FC8482', sourcePath: '/Volumes/DJI/DCIM/PANORAMA/100_0001', sources: [], edits: { ...edits }, view: { yaw: 0, pitch: 0, fov: 90 }, stitchReport: null, heading: 0 });
   const projects = [mkProject('p1', 'Lago al tramonto', 'imported'), mkProject('p2', 'Sphere 14/06/2026 18:32', 'stitched')];
+  const folders = []; let folderId = 0;
   const shots = [];
   [[0, 8, 0], [-35, 8, 22.5], [-65, 8, 0], [-90, 2, 0]].forEach(([pitch, n, off]) => { for (let i = 0; i < n; i++) shots.push({ yaw: ((off + i * 360 / n + 180) % 360) - 180, pitch }); });
   const files = shots.map((s, i) => ({ path: `/Volumes/DJI/DCIM/PANORAMA/100_0001/DJI_${String(i + 1).padStart(4, '0')}.JPG`, name: `DJI_${String(i + 1).padStart(4, '0')}.JPG`, size: 5e6, mtimeMs: 0, format: 'jpeg', width: 4032, height: 3024, model: 'FC8482', gimbal: { yaw: s.yaw, pitch: s.pitch, roll: 0 }, kind: 'sphere-source', kindReason: 'DJI' }));
@@ -31,7 +32,12 @@
     import_start: () => runJob('import', { projects: [projects[0]], errors: [] }),
     stitch_check: () => ({ coverage, footprints: group.footprints }),
     stitch_start: ({ preview }) => runJob('stitch', preview ? { report, project: null, preview: 'prev.jpg' } : { report, project: { ...projects[1], stitchReport: report }, preview: null }, 1600),
-    library_list: ({ query }) => projects.filter((p) => !query.search || p.name.toLowerCase().includes(query.search.toLowerCase())),
+    folder_list: () => folders.map((f) => ({ ...f, count: projects.filter((p) => p.folderId === f.id).length })),
+    folder_create: ({ name }) => { if (folders.some((f) => f.name.toLowerCase() === name.trim().toLowerCase())) throw `Esiste già una cartella “${name.trim()}”`; const f = { id: ++folderId, name: name.trim(), count: 0 }; folders.push(f); return f; },
+    folder_rename: ({ id, name }) => { folders.find((f) => f.id === id).name = name; },
+    folder_delete: ({ id }) => { folders.splice(folders.findIndex((f) => f.id === id), 1); projects.forEach((p) => { if (p.folderId === id) p.folderId = null; }); },
+    library_move: ({ ids, folder }) => { projects.forEach((p) => { if (ids.includes(p.id)) p.folderId = folder; }); },
+    library_list: ({ query }) => projects.filter((p) => query.folder == null || (p.folderId ?? 0) === query.folder).filter((p) => !query.search || p.name.toLowerCase().includes(query.search.toLowerCase())),
     library_get: ({ id }) => projects.find((p) => p.id === id),
     library_rename: ({ id, name }) => Object.assign(projects.find((p) => p.id === id), { name }),
     library_delete: ({ id }) => { projects.splice(projects.findIndex((p) => p.id === id), 1); },

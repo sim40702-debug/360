@@ -15,7 +15,7 @@ pub mod types;
 pub mod uninstall;
 
 use app::AppState;
-use tauri::{Emitter, Manager};
+use tauri::Manager;
 
 /// Percorsi passati da riga di comando o dall'associazione file (doppio clic su un JPG).
 fn cli_paths() -> Vec<String> {
@@ -98,6 +98,11 @@ pub fn run() {
             app::library_rename,
             app::library_delete,
             app::library_update_view,
+            app::library_move,
+            app::folder_list,
+            app::folder_create,
+            app::folder_rename,
+            app::folder_delete,
             app::library_master_path,
             app::export_start,
             app::job_cancel,
@@ -115,7 +120,7 @@ pub fn run() {
             if let Some(s) = handle.try_state::<AppState>() {
                 s.pending_open.lock().extend(paths.clone());
             }
-            let _ = handle.emit("open-files", paths);
+            let _ = tauri::Emitter::emit(handle, "open-files", paths);
         }
         let _ = (handle, &event);
     });

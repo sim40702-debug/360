@@ -284,6 +284,18 @@ pub struct Project {
     pub view: InitialView,
     pub stitch_report: Option<StitchReport>,
     pub heading: f64,
+    /// cartella della libreria (assente nei progetti creati fino alla 0.1.1)
+    #[serde(default)]
+    pub folder_id: Option<i64>,
+}
+
+/// Cartella della libreria: solo un raggruppamento, i file dei panorami non si spostano su disco.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Folder {
+    pub id: i64,
+    pub name: String,
+    pub count: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -293,6 +305,8 @@ pub struct LibraryQuery {
     pub kind: Option<String>,
     pub gps: Option<String>,
     pub sort: Option<String>,
+    /// id della cartella; 0 = panorami senza cartella; assente = tutti
+    pub folder: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

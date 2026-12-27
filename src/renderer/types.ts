@@ -31,9 +31,10 @@ export interface Project {
   id: string; name: string; kind: 'imported' | 'stitched'; createdAt: string; updatedAt: string; captureDate?: string | null;
   masterFile: string; masterFormat: string; displayFile: string; previewFile: string; thumbFile: string;
   width: number; height: number; fileSize: number; crop: Crop; gps?: Gps | null; cameraModel?: string | null;
-  sourcePath?: string | null; sources: string[]; edits: Edits; view: View; stitchReport?: StitchReport | null; heading: number;
+  sourcePath?: string | null; sources: string[]; edits: Edits; view: View; stitchReport?: StitchReport | null; heading: number; folderId?: number | null;
 }
-export interface LibraryQuery { search?: string; kind?: 'all' | 'imported' | 'stitched'; gps?: 'all' | 'with' | 'without'; sort?: string }
+export interface Folder { id: number; name: string; count: number }
+export interface LibraryQuery { search?: string; kind?: 'all' | 'imported' | 'stitched'; gps?: 'all' | 'with' | 'without'; sort?: string; /** 0 = senza cartella */ folder?: number | null }
 
 export type ExportFormat = 'jpg' | 'tiff' | 'png' | 'mp4' | 'html';
 export interface ExportOptions {

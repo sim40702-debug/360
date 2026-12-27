@@ -70,3 +70,29 @@ jobs:
             *)       B=app ;;
           esac
           npx tauri build --bundles "$B" --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      # come farebbe un utente: installa, apre l'app, controlla che funzioni, disinstalla
+      - name: Prova su Windows (installa, apri, disinstalla)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $dir = Join-Path $env:ProgramFiles 'Sphere Studio'
+          Get-ChildItem $dir -Recurse -File | Select-Object -ExpandProperty FullName
+          foreach ($f in 'sphere-studio-app.exe', 'ffmpeg.exe', 'uninstall.exe', 'licenses/FFMPEG.txt') {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "Manca $f" }
+          }
+          $app = Start-Process (Join-Path $dir 'sphere-studio-app.exe') -PassThru
+          Start-Sleep 12
+          $app.Refresh()
+          if ($app.HasExited) { throw "L'app si e' chiusa da sola (codice $($app.ExitCode))" }
+          if ($app.MainWindowTitle -ne 'Sphere Studio') { throw "Finestra non trovata: '$($app.MainWindowTitle)'" }
+          if (-not (Test-Path "$env:APPDATA/app.spherestudio.desktop/library/library.sqlite3")) { throw 'Libreria non creata' }
+          if (-not (Get-Process msedgewebview2 -ErrorAction SilentlyContinue)) { throw 'Interfaccia (WebView2) non avviata' }
+          Stop-Process $app.Id; Start-Sleep 2
+          Start-Process (Join-Path $dir 'uninstall.exe') -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          if (Test-Path (Join-Path $dir 'sphere-studio-app.exe')) { throw 'Disinstallazione non riuscita' }
+          Write-Output 'Installazione, avvio e disinstallazione riusciti'

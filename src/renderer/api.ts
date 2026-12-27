@@ -1,7 +1,7 @@
 // Ponte verso il backend Rust (comandi Tauri ed eventi dei job).
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { AppInfo, ExportOptions, JobEvent, LibraryQuery, Project, Settings, StitchOptions, UninstallPlan, Edits, View, Coverage, Footprint } from './types';
+import type { AppInfo, ExportOptions, Folder, JobEvent, LibraryQuery, Project, Settings, StitchOptions, UninstallPlan, Edits, View, Coverage, Footprint } from './types';
 
 const isWindows = navigator.userAgent.includes('Windows');
 const DSS: string = (window as any).__DSS_BASE__ ?? (isWindows ? 'http://dss.localhost' : 'dss://localhost');
@@ -26,6 +26,11 @@ export const api = {
   libraryGet: (id: string) => invoke<Project>('library_get', { id }),
   libraryRename: (id: string, name: string) => invoke<Project>('library_rename', { id, name }),
   libraryDelete: (id: string) => invoke<void>('library_delete', { id }),
+  libraryMove: (ids: string[], folder: number | null) => invoke<void>('library_move', { ids, folder }),
+  folderList: () => invoke<Folder[]>('folder_list'),
+  folderCreate: (name: string) => invoke<Folder>('folder_create', { name }),
+  folderRename: (id: number, name: string) => invoke<void>('folder_rename', { id, name }),
+  folderDelete: (id: number) => invoke<void>('folder_delete', { id }),
   libraryUpdateView: (id: string, edits: Edits, view: View) => invoke<Project>('library_update_view', { id, edits, view }),
   libraryMasterPath: (id: string) => invoke<string>('library_master_path', { id }),
   exportStart: (options: ExportOptions) => invoke<string>('export_start', { options }),
