@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila DJI Sphere Studio sul Mac e crea i .dmg in release/.
+# Compila Sphere Studio sul Mac e crea i .dmg in release/.
 # Uso:  npm run build:mac            (Apple Silicon + Intel)
 #       npm run build:mac -- arm     (solo Apple Silicon)
 #       npm run build:mac -- intel   (solo Intel)
@@ -33,7 +33,9 @@ fi
 
 [ -d node_modules ] || npm ci
 for T in "${TARGETS[@]}"; do rustup target add "$T" >/dev/null; done
-node scripts/fetch-ffmpeg.mjs darwin-arm64 darwin-x64
+for T in "${TARGETS[@]}"; do
+  case "$T" in aarch64*) node scripts/fetch-ffmpeg.mjs darwin-arm64 ;; *) node scripts/fetch-ffmpeg.mjs darwin-x64 ;; esac
+done
 
 for T in "${TARGETS[@]}"; do
   echo "▶ Compilazione ${T}…"

@@ -50,6 +50,11 @@ fn check_gpano(path: &std::path::Path, expect: PanoCrop) {
 }
 
 #[test]
+fn nessuna_connessione_di_base() {
+    assert!(!Settings::default().check_updates_on_start);
+}
+
+#[test]
 fn library_crud() {
     let (_d, lib, p, p2) = setup();
     assert_eq!(lib.count().unwrap(), 2);
@@ -77,6 +82,13 @@ fn export_jpg_tiff_png_with_gpano() {
     // EXIF preservato (GPS) nel JPG
     let m = read_meta(&d.path().join("out.jpg")).unwrap();
     assert!(m.gps.is_some());
+    // senza scelta esplicita il JPG non contiene la posizione, ma conserva la fotocamera
+    let mut o = opts("jpg", &d.path().join("no_gps.jpg"));
+    o.preserve_exif = None;
+    export::export_image(&lib, &p, &o, &|_, _| {}).unwrap();
+    let m = read_meta(&d.path().join("no_gps.jpg")).unwrap();
+    assert!(m.gps.is_none());
+    assert_eq!(m.model.as_deref(), Some("FC8482"));
     // panorama ritagliato: crop mantenuto, oppure completato a 360x180
     let dest = d.path().join("crop.jpg");
     export::export_image(&lib, &p2, &opts("jpg", &dest), &|_, _| {}).unwrap();

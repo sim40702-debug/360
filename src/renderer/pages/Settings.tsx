@@ -71,7 +71,7 @@ export default function SettingsPage() {
           <div className="card col">
             <h3>{t('settings.about')}</h3>
             <dl className="kv">
-              <dt>DJI Sphere Studio</dt><dd>{info.version}</dd>
+              <dt>Sphere Studio</dt><dd>{info.version}</dd>
               <dt>{t('settings.ffmpeg')}</dt><dd>{info.ffmpeg.available ? `${t('settings.available')}${info.ffmpeg.h265 ? ' · H.264/H.265' : ' · H.264'}` : t('settings.unavailable')}</dd>
               <dt>CPU</dt><dd>{info.threads} thread</dd>
             </dl>
@@ -128,7 +128,7 @@ function Uninstall({ projects }: { projects: number }) {
     try { await api.uninstallRun(removeLib); }
     catch (e) { setBusy(false); toast(String(e), 'err'); }
   };
-  const how = plan?.method === 'mac-trash' ? t('un.mac') : plan?.method === 'nsis' ? t('un.win') : plan?.method === 'portable' ? t('un.portable') : '';
+  const how = plan?.method === 'mac-trash' || plan?.method === 'appimage' ? t('un.mac') : plan?.method === 'nsis' ? t('un.win') : plan?.method === 'portable' ? t('un.portable') : '';
 
   return (
     <div className="card col" style={{ borderColor: '#4a2428' }}>

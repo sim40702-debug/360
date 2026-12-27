@@ -54,6 +54,13 @@ jobs:
 
       - run: npm ci
 
+      - name: ffmpeg già compilato (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/cache@v4
+        with:
+          path: src-tauri/binaries
+          key: ffmpeg-release-${{ hashFiles('scripts/build-ffmpeg-mac.sh', 'scripts/fetch-ffmpeg.mjs') }}
+
       - name: ffmpeg (sidecar)
         run: node scripts/fetch-ffmpeg.mjs ${{ matrix.ffmpeg }}
 
@@ -82,8 +89,8 @@ jobs:
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: |
+          KEYCHAIN_PASSWORD=$(uuidgen)  # portachiavi temporaneo, serve solo per questa build
           echo "$APPLE_CERTIFICATE" | base64 --decode > cert.p12
           security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
           security default-keychain -s build.keychain
@@ -93,7 +100,14 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" build.keychain
           rm cert.p12
           ID=$(security find-identity -v -p codesigning build.keychain | grep "Developer ID Application" | head -1 | sed -E 's/.*"(.*)"/\1/')
+          [ -n "$ID" ] || { echo "::error::APPLE_CERTIFICATE non contiene un certificato «Developer ID Application»."; exit 1; }
           echo "APPLE_SIGNING_IDENTITY=$ID" >> "$GITHUB_ENV"
+          # sostituisce la firma ad-hoc ("-") impostata in tauri.conf.json
+          ID="$ID" node -e '
+            const fs = require("fs"); const f = "src-tauri/tauri.conf.json";
+            const c = JSON.parse(fs.readFileSync(f, "utf8"));
+            c.bundle.macOS.signingIdentity = process.env.ID;
+            fs.writeFileSync(f, JSON.stringify(c, null, 2));'
 
       - name: Credenziali di notarizzazione Apple (facoltative)
         if: runner.os == 'macOS' && env.HAS_APPLE_CERT == 'true' && env.HAS_NOTARY == 'true'
@@ -115,12 +129,14 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: DJI Sphere Studio v__VERSION__
+          releaseName: Sphere Studio v__VERSION__
           releaseBody: |
             Vedi [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
 
-            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel).
+            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
             **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
+
+            Progetto indipendente, non affiliato a DJI. Licenze dei componenti inclusi: cartella `licenses` dell'app.
           releaseDraft: true
           prerelease: false
           includeUpdaterJson: ${{ env.HAS_UPDATER_KEY == 'true' }}
@@ -136,16 +152,33 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: DJI Sphere Studio v__VERSION__
+          releaseName: Sphere Studio v__VERSION__
           releaseBody: |
             Vedi [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
 
-            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel).
+            **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
             **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
+
+            Progetto indipendente, non affiliato a DJI. Licenze dei componenti inclusi: cartella `licenses` dell'app.
           releaseDraft: true
           prerelease: false
           includeUpdaterJson: ${{ env.HAS_UPDATER_KEY == 'true' }}
           args: --target ${{ matrix.target2 }}
+
+      - name: Verifica firma e notarizzazione macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          for T in ${{ matrix.target }} ${{ matrix.target2 }}; do
+            APP="src-tauri/target/$T/release/bundle/macos/Sphere Studio.app"
+            codesign --verify --deep --strict --verbose=2 "$APP"
+            if [ "$HAS_APPLE_CERT" = true ] && [ "$HAS_NOTARY" = true ]; then
+              xcrun stapler validate "$APP"
+              spctl -a -vv -t exec "$APP"
+            else
+              echo "::warning::$T: app non notarizzata, al primo avvio macOS chiederà «Apri comunque»."
+            fi
+          done
 
       - name: Versione portabile Windows
         if: runner.os == 'Windows'
@@ -155,11 +188,12 @@ jobs:
         run: |
           $version = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
           $rel = "src-tauri/target/${{ matrix.target }}/release"
-          $dir = "portable/DJI Sphere Studio"
+          $dir = "portable/Sphere Studio"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
-          Copy-Item "$rel/dji-sphere-studio.exe" "$dir/DJI Sphere Studio.exe"
+          Copy-Item "$rel/sphere-studio-app.exe" "$dir/Sphere Studio.exe"
           Copy-Item "$rel/ffmpeg.exe" "$dir/ffmpeg.exe"
-          Set-Content "$dir/LEGGIMI.txt" "DJI Sphere Studio $version - versione portabile.`r`nAvvia 'DJI Sphere Studio.exe'. Tieni ffmpeg.exe nella stessa cartella (serve per i video MP4 360).`r`nRichiede Microsoft Edge WebView2 (incluso in Windows 10/11 aggiornati)."
-          $zip = "DJI.Sphere.Studio_${version}_x64_portable.zip"
-          Compress-Archive -Path "portable/DJI Sphere Studio" -DestinationPath $zip -Force
+          Copy-Item -Recurse "src-tauri/licenses" "$dir/licenses"
+          Set-Content "$dir/LEGGIMI.txt" "Sphere Studio $version - versione portabile.`r`nAvvia 'Sphere Studio.exe'. Tieni ffmpeg.exe nella stessa cartella (serve per i video MP4 360).`r`nRichiede Microsoft Edge WebView2 (incluso in Windows 10/11 aggiornati)."
+          $zip = "Sphere.Studio_${version}_x64_portable.zip"
+          Compress-Archive -Path "portable/Sphere Studio" -DestinationPath $zip -Force
           gh release upload "v$version" $zip --clobber

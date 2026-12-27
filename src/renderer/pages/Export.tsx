@@ -24,7 +24,7 @@ export default function Export() {
   const [picking, setPicking] = useState(false);
   const [format, setFormat] = useState<ExportFormat>('jpg');
   const [o, setO] = useState<Omit<ExportOptions, 'format' | 'projectIds' | 'destination'>>({
-    applyEdits: true, width: null, jpegQuality: settings?.jpegQuality ?? 92, tiffCompression: 'deflate', padToFull: false, preserveExif: true,
+    applyEdits: true, width: null, jpegQuality: settings?.jpegQuality ?? 92, tiffCompression: 'deflate', padToFull: false, preserveExif: false,
     codec: 'h264', fps: 30, secondsPerPano: 12, rotationDegPerSec: 20, crossfade: 1, zip: true, htmlMaxWidth: 8192, title: '',
   });
   const [run, setRun] = useState<{ p: number; stage: string; id: string } | null>(null);

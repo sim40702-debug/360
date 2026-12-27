@@ -8,7 +8,7 @@
 | **React 19 + TypeScript + Vite** | Interfaccia a pagine, tipizzata, build veloce. |
 | **Three.js (WebGL2), visualizzatore proprio** | Controllo completo su tassellatura delle texture (panorami 16K oltre il limite GPU), caricamento progressivo, regolazioni in shader identiche all'esportazione. |
 | **Stitching in Rust puro** (niente OpenCV) | OpenCV renderebbe complessi build e distribuzione multipiattaforma. Il Mini 4 Pro registra un orientamento del gimbal preciso al grado, quindi un modello geometrico guidato dai metadati con raffinamento fotometrico è più robusto del feature matching su cieli e prati uniformi. |
-| **ffmpeg statico come sidecar** | Codifica H.264/H.265 affidabile; i metadati sferici sono iniettati poi in Rust. |
+| **ffmpeg statico come sidecar** | Su macOS build LGPL minima con i codificatori di sistema (VideoToolbox), su Windows build GPL con x264/x265; mai build `nonfree`, che non sono ridistribuibili; i metadati sferici sono iniettati poi in Rust. |
 | **SQLite (rusqlite, bundled)** | Libreria locale, nessun servizio esterno. |
 
 ## Struttura
@@ -40,7 +40,7 @@ src-tauri/
   tests/                    test di integrazione (stitching, formati)
   assets/viewer-standalone.js   generato da `npm run build:viewer`
 tests/ui/                   banco di prova dell'interfaccia con backend simulato
-scripts/                    fetch-ffmpeg, release, make-dmg
+scripts/                    fetch-ffmpeg, build-ffmpeg-mac, licenses, release, make-dmg
 .github/workflows/          ci.yml, release.yml
 ```
 
@@ -92,8 +92,9 @@ Prestazioni misurate sui test sintetici: 26 scatti → 2048 px in circa 1,5 s su
 
 ## Sicurezza e privacy
 
-- Nessuna richiesta di rete, tranne la verifica degli aggiornamenti: all'avvio (disattivabile) o su richiesta, verso `latest.json` delle GitHub Releases. I pacchetti sono firmati minisign.
+- Nessuna richiesta di rete, tranne la verifica degli aggiornamenti: su richiesta o, se l'utente accetta gli avvisi, all'avvio e una volta al giorno, verso `latest.json` delle GitHub Releases. I pacchetti sono firmati minisign.
 - CSP restrittiva nel WebView. Il frontend non ha accesso al file system: solo comandi specifici e il protocollo `dss://` con percorsi validati.
+- I JPG esportati non contengono la posizione GPS, salvo scelta esplicita (`preserveExif`).
 - Gli originali vengono solo letti; le scritture sono atomiche (file temporaneo + rinomina).
 
 ## Test

@@ -1,4 +1,4 @@
-//! DJI Sphere Studio — backend Rust (Tauri 2).
+//! Sphere Studio — backend Rust (Tauri 2).
 pub mod app;
 pub mod equirect;
 pub mod export;
@@ -22,17 +22,47 @@ fn cli_paths() -> Vec<String> {
     std::env::args().skip(1).filter(|a| !a.starts_with('-') && std::path::Path::new(a).exists()).collect()
 }
 
+/// Fino alla 0.1.0 l'app aveva un altro identificativo: la libreria esistente viene spostata
+/// nella nuova cartella. Non sovrascrive mai dati già presenti.
+fn migrate_old_data(data: &std::path::Path) {
+    let old = data.with_file_name("app.djispherestudio.desktop");
+    if data.exists() || !old.join("library").exists() {
+        return;
+    }
+    if let Err(e) = std::fs::rename(&old, data) {
+        eprintln!("[Sphere Studio] impossibile spostare i dati della versione precedente: {e}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sposta_la_libreria_precedente_senza_sovrascrivere() {
+        let d = tempfile::tempdir().unwrap();
+        let (old, new) = (d.path().join("app.djispherestudio.desktop"), d.path().join("app.spherestudio.desktop"));
+        std::fs::create_dir_all(old.join("library")).unwrap();
+        std::fs::write(old.join("library/x"), "1").unwrap();
+        super::migrate_old_data(&new);
+        assert!(new.join("library/x").exists() && !old.exists());
+        std::fs::create_dir_all(old.join("library")).unwrap();
+        super::migrate_old_data(&new);
+        assert!(new.join("library/x").exists() && old.exists());
+    }
+}
+
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_notification::init())
         .register_asynchronous_uri_scheme_protocol("dss", |ctx, req, responder| app::handle_dss(ctx.app_handle(), req, responder))
         .setup(|app| {
             let data = app.path().app_data_dir()?;
             let cfg = app.path().app_config_dir()?;
             let cache = app.path().app_cache_dir()?.join("thumbs");
+            migrate_old_data(&data);
             std::fs::create_dir_all(&cfg)?;
             std::fs::create_dir_all(&cache)?;
             let settings_path = cfg.join("settings.json");
@@ -75,7 +105,7 @@ pub fn run() {
             app::uninstall_run,
         ])
         .build(tauri::generate_context!())
-        .expect("errore durante l'avvio di DJI Sphere Studio");
+        .expect("errore durante l'avvio di Sphere Studio");
 
     app.run(|handle, event| {
         // macOS: file aperti dal Finder ("Apri con…")

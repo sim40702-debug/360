@@ -1,18 +1,18 @@
 [package]
-name = "dji-sphere-studio"
-version = "0.1.0"
-description = "DJI Sphere Studio - panorami 360° per droni DJI"
-authors = ["DJI Sphere Studio"]
+name = "sphere-studio-app"
+version = "0.1.1"
+description = "Sphere Studio - panorami 360° per droni DJI"
+authors = ["Sphere Studio"]
 license = "MIT"
 edition = "2021"
-default-run = "dji-sphere-studio"
+default-run = "sphere-studio-app"
 
 [lib]
 name = "sphere_studio"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "dji-sphere-studio"
+name = "sphere-studio-app"
 path = "src/main.rs"
 
 [[bin]]
@@ -32,6 +32,7 @@ tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
+tauri-plugin-notification = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 anyhow = "1"

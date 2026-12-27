@@ -34,10 +34,20 @@ jobs:
       - name: Dipendenze npm
         run: npm ci
 
+      - name: ffmpeg già compilato (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/cache@v4
+        with:
+          path: src-tauri/binaries
+          key: ffmpeg-ci-${{ hashFiles('scripts/build-ffmpeg-mac.sh', 'scripts/fetch-ffmpeg.mjs') }}
+
       - name: ffmpeg (sidecar)
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then node scripts/fetch-ffmpeg.mjs win32-x64; else node scripts/fetch-ffmpeg.mjs darwin-arm64; fi
+          case "$RUNNER_OS" in
+            Windows) node scripts/fetch-ffmpeg.mjs win32-x64 ;;
+            *)       node scripts/fetch-ffmpeg.mjs darwin-arm64 ;;
+          esac
 
       - name: Typecheck
         run: npm run typecheck
@@ -50,3 +60,13 @@ jobs:
 
       - name: Test Rust (stitching, metadati, esportazione)
         run: cargo test --release --manifest-path src-tauri/Cargo.toml
+
+      # prova che l'app si impacchetti davvero su ogni sistema; non pubblica nulla
+      - name: Creazione dell'app
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) B=nsis ;;
+            *)       B=app ;;
+          esac
+          npx tauri build --bundles "$B" --config '{"bundle":{"createUpdaterArtifacts":false}}'

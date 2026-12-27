@@ -123,7 +123,7 @@ pub fn encode_tiff(img: &RgbImage, xmp: Option<&str>, deflate: bool) -> Result<V
         macro_rules! write_img {
             ($c:expr) => {{
                 let mut im = enc.new_image_with_compression::<colortype::RGB8, _>(w, h, $c)?;
-                im.encoder().write_tag(Tag::Software, "DJI Sphere Studio")?;
+                im.encoder().write_tag(Tag::Software, "Sphere Studio")?;
                 if let Some(x) = xmp {
                     im.encoder().write_tag(Tag::Unknown(700), x.as_bytes())?;
                 }

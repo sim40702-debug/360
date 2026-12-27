@@ -336,7 +336,7 @@ pub struct Settings {
     pub auto_rotate_speed: f64,
     pub max_threads: u32,
     pub onboarding_done: bool,
-    /// verifica la presenza di una nuova versione su GitHub all'avvio
+    /// verifica la presenza di una nuova versione su GitHub all'avvio (disattivata di base: nessuna connessione non richiesta)
     pub check_updates_on_start: bool,
 }
 impl Default for Settings {
@@ -351,7 +351,7 @@ impl Default for Settings {
             auto_rotate_speed: 6.0,
             max_threads: 0,
             onboarding_done: false,
-            check_updates_on_start: true,
+            check_updates_on_start: false,
         }
     }
 }

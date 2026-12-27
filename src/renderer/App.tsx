@@ -3,7 +3,7 @@ import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { listen } from '@tauri-apps/api/event';
 import { api } from './api';
 import { Icon } from './components/icons';
-import { Progress } from './components/ui';
+import { Modal, Progress } from './components/ui';
 import { Key, LangContext, translate, useT } from './i18n';
 import { Page, StoreProvider, useStore } from './store';
 import Home from './pages/Home';
@@ -32,7 +32,7 @@ function Sidebar() {
     <nav className="sidebar" aria-label="Menu principale">
       <div className="brand">
         <img src="./app-icon.png" alt="" />
-        <div><b>DJI Sphere Studio</b><span>v{info?.version ?? ''}</span></div>
+        <div><b>Sphere Studio</b><span>v{info?.version ?? ''}</span></div>
       </div>
       {NAV.map((n, i) => (
         <button key={n.page} className={`nav-item${page === n.page ? ' active' : ''}`} onClick={() => go(n.page)} data-testid={`nav-${n.page}`} title={`${t(n.key)} (⌘${i + 1})`}>
@@ -89,6 +89,21 @@ function Toasts() {
   return <div className="toasts" role="status">{toasts.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.text}</div>)}</div>;
 }
 
+/** Al primo avvio: l'app si collega a Internet solo se l'utente dice di sì. */
+function AskUpdates() {
+  const { settings, saveSettings, toast } = useStore();
+  const t = useT();
+  const answer = (checkUpdatesOnStart: boolean) => { saveSettings({ ...settings!, checkUpdatesOnStart, onboardingDone: true }).catch((e) => toast(String(e), 'err')); };
+  return (
+    <Modal title={t('ask.title')} onClose={() => answer(false)} actions={<>
+      <button className="btn" onClick={() => answer(false)} data-testid="ask-no">{t('ask.no')}</button>
+      <button className="btn primary" onClick={() => answer(true)} data-testid="ask-yes">{t('ask.yes')}</button>
+    </>}>
+      <p className="muted">{t('ask.text')}</p>
+    </Modal>
+  );
+}
+
 function Shell() {
   const store = useStore();
   const { page, go, setPendingPaths, settings } = store;
@@ -110,9 +125,10 @@ function Shell() {
   useEffect(() => { document.documentElement.lang = settings?.language ?? 'it'; }, [settings?.language]);
 
   const onFound = useCallback((v: string) => store.toast(translate(settings?.language ?? 'it', 'settings.updateAvailable', { v }), 'ok'), [store.toast, settings?.language]);
+  const notice = useCallback((v: string) => ({ title: translate(settings?.language ?? 'it', 'notify.title', { v }), body: translate(settings?.language ?? 'it', 'notify.body') }), [settings?.language]);
   if (!settings) return null;
   return (
-    <UpdatesProvider autoCheck={settings.checkUpdatesOnStart} onFound={onFound}>
+    <UpdatesProvider autoCheck={settings.checkUpdatesOnStart} onFound={onFound} notice={notice}>
     <LangContext.Provider value={settings.language}>
       <div className="app">
         <Sidebar />
@@ -126,6 +142,7 @@ function Shell() {
           {page === 'settings' && <SettingsPage />}
           <Jobs />
           <Toasts />
+          {!settings.onboardingDone && <AskUpdates />}
         </main>
       </div>
     </LangContext.Provider>
