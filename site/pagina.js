@@ -39,6 +39,7 @@
     if (/Windows/.test(navigator.userAgent)) { const b = document.querySelector('.scelte'); b.prepend(...b.querySelectorAll('[data-os=win]')); }
     try {
       const res = await fetch('https://api.github.com/repos/sim40702-debug/360/releases/latest');
+      if (res.status === 404) document.getElementById('versione').textContent = 'I file da scaricare non sono ancora disponibili: arriveranno con la prima versione pubblica, gratis.';
       if (!res.ok) return;
       const rel = await res.json();
       for (const a of document.querySelectorAll('[data-file]')) {
