@@ -174,7 +174,7 @@ Per la struttura del codice e le scelte tecniche vedi [docs/ARCHITETTURA.md](doc
 
 ---
 
-## Limiti noti (v0.1.0)
+## Limiti noti
 
 - **Firma e notarizzazione**: sono configurate nel workflow ma richiedono un certificato Apple *Developer ID* e, per Windows, un certificato di firma del codice, che il progetto non ha. Senza, le build sono firmate *ad-hoc* (macOS) o non firmate (Windows), con gli avvisi descritti sopra. Per i progetti open source esiste la firma gratuita di [SignPath Foundation](https://signpath.org), da richiedere.
 - **Assemblaggio**: richiede gli scatti originali con i metadati DJI del gimbal (XMP `drone-dji`). Le foto senza orientamento non possono essere assemblate e vengono segnalate. Il cielo sopra la fila più alta viene ricostruito, non fotografato.
