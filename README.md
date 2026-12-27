@@ -46,7 +46,7 @@ Non sai quale Mac hai? Menu Apple (in alto a sinistra) → **Informazioni su que
 2. Apri l'app da **Applicazioni** (non dalla finestra del `.dmg`).
 
 #### macOS dice che non può verificare l'app?
-Succede perché questa versione non è ancora firmata e notarizzata da Apple. Si sblocca una volta sola:
+Succede perché questa versione non è ancora firmata e notarizzata da Apple. Si sblocca una volta sola (trovi queste istruzioni anche nel file **LEGGIMI** dentro il `.dmg`):
 1. Prova ad aprire l'app e chiudi l'avviso con **Fine** (non scegliere *Sposta nel Cestino*).
 2. Apri **Impostazioni di Sistema → Privacy e sicurezza** e scorri fino a **Sicurezza**.
 3. Accanto a "Sphere Studio" premi **Apri comunque** e conferma con la password del Mac. Il pulsante resta visibile per circa un'ora dal tentativo di apertura.

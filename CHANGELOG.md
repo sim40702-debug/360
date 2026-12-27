@@ -2,10 +2,11 @@
 
 Tutte le modifiche rilevanti di Sphere Studio. Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [0.1.2] - 2026-12-27
 
 ### Aggiunto
 - Cartelle nella libreria: si creano, rinominano ed eliminano, si scelgono durante l'importazione e si possono spostare più panorami insieme. Eliminare una cartella non elimina i panorami.
+- Istruzioni per aprire l'app su Mac, in italiano e inglese, dentro il `.dmg`.
 
 ## [0.1.1] - 2026-12-27
 

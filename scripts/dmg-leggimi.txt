@@ -1,0 +1,34 @@
+SPHERE STUDIO - COME APRIRLA SUL MAC
+====================================
+
+1. Trascina "Sphere Studio" nella cartella "Applications" (Applicazioni) qui accanto.
+2. Apri l'app dalla cartella Applicazioni, non da questa finestra.
+
+Se macOS dice che non può verificare l'app o chi l'ha creata:
+
+3. Chiudi l'avviso con "Fine". Non scegliere "Sposta nel Cestino".
+4. Apri Impostazioni di Sistema > Privacy e sicurezza e scorri fino a "Sicurezza".
+5. Accanto a "Sphere Studio" premi "Apri comunque" e conferma con la password del Mac.
+   Il pulsante resta visibile per circa un'ora: se non c'è, prova di nuovo ad aprire l'app.
+
+Perché succede? L'app è gratuita e non ha la firma a pagamento di Apple, quindi
+macOS non può verificarne l'autore. Scaricala solo dalla pagina ufficiale:
+https://github.com/sim40702-debug/360/releases
+
+
+SPHERE STUDIO - HOW TO OPEN IT ON A MAC
+=======================================
+
+1. Drag "Sphere Studio" to the "Applications" folder next to this file.
+2. Open the app from the Applications folder, not from this window.
+
+If macOS says it cannot verify the app or its developer:
+
+3. Close the warning with "Done". Do not choose "Move to Trash".
+4. Open System Settings > Privacy & Security and scroll down to "Security".
+5. Next to "Sphere Studio" click "Open Anyway" and confirm with your Mac password.
+   The button stays for about an hour: if it is missing, try opening the app again.
+
+Why? The app is free and does not have Apple's paid signature, so macOS cannot
+verify who made it. Only download it from the official page:
+https://github.com/sim40702-debug/360/releases
