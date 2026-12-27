@@ -1,7 +1,7 @@
 {
   "name": "sphere-studio-app",
   "productName": "Sphere Studio",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Gestione, assemblaggio, visualizzazione ed esportazione di panorami 360° DJI",
   "author": "Sphere Studio",
   "license": "MIT",
