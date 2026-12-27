@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sphere Studio: panorami 360° dal tuo drone</title>
+<meta name="description" content="App gratuita e open source per Mac e Windows: unisce, esplora ed esporta foto panoramiche 360°. Compatibile con i droni DJI.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sphere Studio">
+<meta property="og:description" content="Unisci, esplora ed esporta le foto 360° del tuo drone. Gratis, su Mac e Windows.">
+<meta property="og:url" content="https://sim40702-debug.github.io/360/">
+<meta property="og:image" content="https://sim40702-debug.github.io/360/anteprima.jpg">
+<meta name="theme-color" content="#b9c6e6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<a class="salta" href="#app">Salta al contenuto</a>
+
+<header class="barra">
+  <a class="marchio" href="#inizio"><img src="icon.svg" width="28" height="28" alt="">Sphere Studio</a>
+  <nav aria-label="Sezioni">
+    <a href="#app">L'app</a>
+    <a href="#esporta">Esporta</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
+  <a class="tasto piccolo" href="#scarica">Scarica</a>
+</header>
+
+<main id="inizio">
+  <section id="scena" aria-label="Come nasce un panorama a 360 gradi">
+    <div class="palco">
+      <canvas id="tela" aria-hidden="true"></canvas>
+      <div id="zona" tabindex="0" role="application" aria-label="Panorama a 360 gradi: trascina o usa le frecce per guardarti intorno"></div>
+
+      <div class="testo apertura" data-da="0" data-a="0.10">
+        <h1>Tutto quello che vede il&nbsp;tuo&nbsp;drone, in una sfera</h1>
+        <p>Sphere Studio unisce le foto a 360° del tuo drone e ti fa entrare nel panorama.</p>
+        <div class="azioni">
+          <a class="tasto" href="#scarica">Scarica gratis</a>
+          <span>Per Mac e Windows</span>
+        </div>
+      </div>
+
+      <div class="testo sotto" data-da="0.17" data-a="0.38">
+        <h2>Si parte da circa 26 scatti</h2>
+        <p>Il drone fotografa tutto intorno a sé. L'app riconosce le foto dello stesso panorama e controlla che non ne manchi nessuna.</p>
+      </div>
+
+      <div class="testo sotto" data-da="0.41" data-a="0.56">
+        <h2>Ogni foto torna al suo posto</h2>
+        <p>Allinea gli scatti, pareggia luce e colori e nasconde le giunzioni.</p>
+      </div>
+
+      <div class="testo sotto" data-da="0.57" data-a="0.70">
+        <h2>Il cielo si completa da solo</h2>
+        <p>La parte più alta, che il drone non riesce a fotografare, viene ricostruita.</p>
+      </div>
+
+      <div class="testo dentro-testo" data-da="0.84" data-a="1">
+        <h2>Ora guardati intorno</h2>
+        <p class="gesto">Trascina il panorama per girare la vista</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="fascia">
+    <div class="riga-titolo">
+      <h2>Dalla scheda del drone al panorama finito</h2>
+      <p>Tre passaggi, nella stessa app.</p>
+    </div>
+    <div class="passi" role="tablist" aria-label="Schermate dell'app">
+      <button role="tab" id="t-stitch" aria-controls="schermo" aria-selected="true" data-img="app-stitch.webp" data-alt="Schermata di assemblaggio: mappa di copertura della sfera e i 26 scatti del set">
+        <b>Unisci</b><span>Vedi quali zone della sfera sono coperte e scegli la risoluzione, da 4K a 16K.</span></button>
+      <button role="tab" id="t-editor" aria-controls="schermo" aria-selected="false" tabindex="-1" data-img="app-editor.webp" data-alt="Editor 360°: il panorama a schermo e i comandi per orizzonte e luce">
+        <b>Esplora e regola</b><span>Raddrizza l'orizzonte e correggi luce e colori. Gli originali restano intatti.</span></button>
+      <button role="tab" id="t-export" aria-controls="schermo" aria-selected="false" tabindex="-1" data-img="app-export.webp" data-alt="Schermata di esportazione con i formati JPG, TIFF, PNG, MP4 e pacchetto HTML">
+        <b>Esporta</b><span>Scegli il formato in base a dove vuoi mostrare il panorama.</span></button>
+    </div>
+    <div class="scrivania">
+      <div class="finestra" id="schermo" role="tabpanel" aria-labelledby="t-stitch">
+        <img src="app-stitch.webp" width="2000" height="1250" alt="Schermata di assemblaggio: mappa di copertura della sfera e i 26 scatti del set">
+      </div>
+    </div>
+    <p class="nota centro">Schermate dell'app con dati di esempio.</p>
+  </section>
+
+  <section id="esporta" class="fascia tramonto">
+    <div class="riga-titolo">
+      <h2>Condividilo dove vuoi</h2>
+    </div>
+    <dl class="formati">
+      <div><dt>JPG 360°</dt><dd>Google Foto e Facebook lo riconoscono e lo mostrano navigabile.</dd></div>
+      <div><dt>Pagina web</dt><dd>Una cartella che si apre con un doppio clic, anche senza Internet.</dd></div>
+      <div><dt>Video MP4</dt><dd>H.264 o H.265 con i metadati sferici per YouTube e VLC.</dd></div>
+      <div><dt>TIFF e PNG</dt><dd>Alta qualità, per l'archivio e il fotoritocco.</dd></div>
+    </dl>
+  </section>
+
+  <section id="privacy" class="fascia lago">
+    <div class="due">
+      <h2>Le tue foto restano sul tuo computer</h2>
+      <ul>
+        <li><b>Nessun account</b>Installi l'app e la usi subito.</li>
+        <li><b>Nessun caricamento</b>L'elaborazione avviene tutta sul tuo Mac o PC.</li>
+        <li><b>Internet solo se vuoi</b>L'app si collega a GitHub solo per gli aggiornamenti, se li chiedi tu.</li>
+        <li><b>Codice aperto</b>Chiunque può <a href="https://github.com/sim40702-debug/360">leggerlo su GitHub</a>. La licenza è MIT.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="scarica" class="fascia">
+    <div class="riga-titolo">
+      <h2>Scarica Sphere Studio</h2>
+      <p id="versione">È gratis. Scegli il file per il tuo computer.</p>
+    </div>
+    <div class="scelte">
+      <a data-os="mac" data-file="_aarch64.dmg" href="https://github.com/sim40702-debug/360/releases/latest"><b>Mac con chip Apple</b><span>M1 e successivi</span><i>Scarica</i></a>
+      <a data-os="mac" data-file="_x64.dmg" href="https://github.com/sim40702-debug/360/releases/latest"><b>Mac con Intel</b><span>macOS 11 o successivo</span><i>Scarica</i></a>
+      <a data-os="win" data-file="_x64-setup.exe" href="https://github.com/sim40702-debug/360/releases/latest"><b>Windows 10 e 11</b><span>Installer, 64 bit</span><i>Scarica</i></a>
+      <a data-os="win" data-file="_x64_portable.zip" href="https://github.com/sim40702-debug/360/releases/latest"><b>Windows portabile</b><span>ZIP, senza installazione</span><i>Scarica</i></a>
+    </div>
+    <p class="nota">Non sai quale Mac hai? Apri il menu Apple in alto a sinistra e scegli <b>Informazioni su questo Mac</b>.</p>
+
+    <div class="avvio">
+      <div class="avvio-testo">
+        <h3>Al primo avvio serve una conferma</h3>
+        <p>L'app è gratuita e non ha la firma a pagamento di Apple e Microsoft, quindi il computer ti chiede se vuoi aprirla. Scaricala solo da qui o da GitHub.</p>
+      </div>
+      <div>
+        <h4>Su Mac</h4>
+        <ol>
+          <li>Apri il file .dmg e trascina l'app in <b>Applicazioni</b>.</li>
+          <li>Aprila da lì. Se macOS la blocca, premi <b>Fine</b>.</li>
+          <li>Vai in <b>Impostazioni di Sistema → Privacy e sicurezza</b>.</li>
+          <li>Premi <b>Apri comunque</b> entro un'ora e conferma.</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Su Windows</h4>
+        <ol>
+          <li>Apri il file <b>setup.exe</b>.</li>
+          <li>Se compare "Windows ha protetto il PC", premi <b>Ulteriori informazioni</b>.</li>
+          <li>Premi <b>Esegui comunque</b> e segui l'installazione.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Hai trovato un problema? <a href="https://github.com/sim40702-debug/360/issues">Segnalalo su GitHub</a>.</p>
+  <p>Compatibile con le foto dei droni DJI. DJI è un marchio di SZ DJI Technology Co., Ltd. Questo progetto è indipendente e non è affiliato a DJI. Il panorama di questa pagina è generato al computer.</p>
+</footer>
+
+<script src="panorama.js"></script>
+<script src="scena.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
