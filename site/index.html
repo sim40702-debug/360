@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sphere Studio: panorami 360° dal tuo drone</title>
+<meta name="description" content="App gratuita e open source per Mac e Windows: unisce, esplora ed esporta foto panoramiche 360°. Compatibile con i droni DJI.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sphere Studio">
+<meta property="og:description" content="Unisci, esplora ed esporta le foto 360° del tuo drone. Gratis, su Mac e Windows.">
+<meta property="og:url" content="https://sim40702-debug.github.io/360/">
+<meta property="og:image" content="https://sim40702-debug.github.io/360/icon.png">
+<meta name="theme-color" content="#0d0f12">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #0d0f12; --panel: #171a1f; --line: #2b313b; --text: #e8eaed; --text-2: #a4abb6;
+  --accent: #3d9cff; --accent-2: #7cc0ff; --ok: #3ccf91;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 6vw, 4rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); }
+h3 { font-size: 1.1rem; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: var(--accent-2); }
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; border-radius: 6px; }
+header.wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+header b { font-size: 1rem; }
+.hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding-top: 48px; padding-bottom: 88px; }
+.hero p { color: var(--text-2); font-size: 1.2rem; margin: 22px 0 30px; max-width: 32em; }
+.hero img { width: 100%; max-width: 400px; height: auto; justify-self: center; }
+.btn { display: inline-block; background: var(--accent); color: #06121f; font-weight: 650; text-decoration: none; padding: 13px 22px; border-radius: 11px; }
+.btn:hover { background: var(--accent-2); }
+.note { color: var(--text-2); font-size: .95rem; margin-top: 14px; }
+section { padding: 72px 0; border-top: 1px solid var(--line); }
+section h2 + p { color: var(--text-2); margin-top: 12px; max-width: 42em; }
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 56px; margin-top: 38px; }
+.features p { color: var(--text-2); margin-top: 6px; }
+.downloads { margin-top: 34px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.dl { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 24px; }
+.dl + .dl { border-top: 1px solid var(--line); }
+.dl p { color: var(--text-2); font-size: .95rem; }
+.dl .btn { flex: none; min-width: 116px; text-align: center; }
+.dl:not(.main) .btn { background: none; color: var(--accent-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.dl:not(.main) .btn:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.guides { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 34px; }
+ol { padding-left: 1.3em; margin: 14px 0 0; color: var(--text-2); }
+li { margin-bottom: 9px; } li b { color: var(--text); }
+footer { border-top: 1px solid var(--line); padding: 34px 0 54px; color: var(--text-2); font-size: .92rem; }
+footer p + p { margin-top: 8px; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 20px; padding-top: 12px; padding-bottom: 60px; }
+  .hero img { order: -1; max-width: 200px; justify-self: start; margin-left: -12px; }
+  .features, .guides { grid-template-columns: 1fr; gap: 30px; }
+  .dl { flex-direction: column; align-items: stretch; gap: 14px; }
+  section { padding: 54px 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <b>Sphere Studio</b>
+  <a href="https://github.com/sim40702-debug/360">Codice su GitHub</a>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Le foto 360° del tuo drone, unite ed esplorabili</h1>
+      <p>Importa gli scatti a sfera del tuo drone, uniscili in un panorama completo, guardati intorno e condividilo. Tutto resta sul tuo computer.</p>
+      <a class="btn" href="#scarica">Scarica gratis</a>
+      <p class="note">Per Mac e Windows. Compatibile con i droni DJI, progetto non affiliato a DJI.</p>
+    </div>
+    <img src="icon.svg" width="400" height="400" alt="Icona di Sphere Studio: una sfera con montagne e orizzonte">
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Dalla scheda del drone al panorama finito</h2>
+      <div class="features">
+        <div><h3>Unisce gli scatti</h3><p>Riconosce le foto della modalità Sfera, controlla che ci siano tutte e crea un panorama 360° fino a 16K.</p></div>
+        <div><h3>Ti fa guardare intorno</h3><p>Trascina per ruotare, ingrandisci, raddrizza l'orizzonte e regola la luce senza toccare gli originali.</p></div>
+        <div><h3>Esporta per condividere</h3><p>JPG 360°, TIFF, PNG, video MP4 oppure una pagina web che si apre con un doppio clic, anche senza Internet.</p></div>
+        <div><h3>Rispetta le tue foto</h3><p>Nessun account e nessun caricamento. L'app si collega a Internet solo se vuoi sapere quando esce una nuova versione.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scarica">
+    <div class="wrap">
+      <h2>Scarica</h2>
+      <p id="version">Scegli il file per il tuo computer.</p>
+      <div class="downloads">
+        <div class="dl main" data-os="mac"><div><h3>Mac con chip Apple</h3><p>M1 e successivi</p></div><a class="btn" data-file="_aarch64.dmg" aria-label="Scarica per Mac con chip Apple" href="https://github.com/sim40702-debug/360/releases/latest">Scarica</a></div>
+        <div class="dl main" data-os="mac"><div><h3>Mac con processore Intel</h3><p>macOS 11 o successivo</p></div><a class="btn" data-file="_x64.dmg" aria-label="Scarica per Mac con processore Intel" href="https://github.com/sim40702-debug/360/releases/latest">Scarica</a></div>
+        <div class="dl main" data-os="win"><div><h3>Windows 10 e 11</h3><p>Installer, 64 bit</p></div><a class="btn" data-file="_x64-setup.exe" aria-label="Scarica l'installer per Windows" href="https://github.com/sim40702-debug/360/releases/latest">Scarica</a></div>
+        <div class="dl" data-os="win"><div><h3>Windows portabile</h3><p>ZIP da estrarre, senza installazione</p></div><a class="btn" data-file="_x64_portable.zip" aria-label="Scarica la versione portabile per Windows" href="https://github.com/sim40702-debug/360/releases/latest">Scarica</a></div>
+      </div>
+      <p class="note">Non sai quale Mac hai? Apri il menu Apple in alto a sinistra e scegli <b>Informazioni su questo Mac</b>: leggi "Chip Apple" oppure "Processore Intel".</p>
+    </div>
+  </section>
+
+  <section id="installa">
+    <div class="wrap">
+      <h2>Al primo avvio</h2>
+      <p>L'app non ha ancora una firma digitale riconosciuta da Apple e Microsoft, quindi il computer può chiederti una conferma. Scaricala solo da qui o da GitHub.</p>
+      <div class="guides">
+        <div>
+          <h3>Su Mac</h3>
+          <ol>
+            <li>Apri il file .dmg e trascina l'app in <b>Applicazioni</b>.</li>
+            <li>Aprila da Applicazioni. Se macOS la blocca, premi <b>Fine</b>.</li>
+            <li>Vai in <b>Impostazioni di Sistema → Privacy e sicurezza</b> e scorri fino a Sicurezza.</li>
+            <li>Premi <b>Apri comunque</b> entro un'ora e conferma. Serve una volta sola.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Su Windows</h3>
+          <ol>
+            <li>Apri il file <b>setup.exe</b> che hai scaricato.</li>
+            <li>Se compare "Windows ha protetto il PC", premi <b>Ulteriori informazioni</b>.</li>
+            <li>Premi <b>Esegui comunque</b> e segui l'installazione.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Software libero con licenza <a href="https://github.com/sim40702-debug/360/blob/main/LICENSE">MIT</a>. Hai trovato un problema? <a href="https://github.com/sim40702-debug/360/issues">Segnalalo su GitHub</a>.</p>
+    <p>DJI è un marchio di SZ DJI Technology Co., Ltd. Questo progetto è indipendente e non è affiliato a DJI.</p>
+  </div>
+</footer>
+
+<script>
+// Collega i pulsanti ai file dell'ultima versione. Se non riesce, restano i link alla pagina delle release.
+(async () => {
+  if (/Windows/.test(navigator.userAgent)) {
+    const box = document.querySelector('.downloads');
+    box.prepend(...box.querySelectorAll('[data-os="win"]'));
+  }
+  try {
+    const res = await fetch('https://api.github.com/repos/sim40702-debug/360/releases/latest');
+    if (!res.ok) return;
+    const rel = await res.json();
+    for (const a of document.querySelectorAll('[data-file]')) {
+      const file = rel.assets.find((x) => x.name.endsWith(a.dataset.file));
+      if (!file) continue;
+      a.href = file.browser_download_url;
+      a.closest('.dl').querySelector('p').append(` · ${Math.round(file.size / 1e6)} MB`);
+    }
+    const date = new Date(rel.published_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('version').textContent = `Versione ${rel.tag_name.replace(/^v/, '')} del ${date}. Scegli il file per il tuo computer.`;
+  } catch { /* restano i link di riserva */ }
+})();
+</script>
+</body>
+</html>
