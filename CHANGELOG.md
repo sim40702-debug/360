@@ -6,6 +6,7 @@ Tutte le modifiche rilevanti di Sphere Studio. Formato basato su [Keep a Changel
 
 ### Aggiunto
 - Cartelle nella libreria: si creano, rinominano ed eliminano, si scelgono durante l'importazione e si possono spostare più panorami insieme. Eliminare una cartella non elimina i panorami.
+- Istruzioni per aprire l'app su Mac, in italiano e inglese, dentro il `.dmg`.
 
 ## [0.1.1] - 2026-12-27
 
