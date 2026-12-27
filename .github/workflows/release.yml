@@ -1,10 +1,9 @@
 name: Release
 
-# Si avvia con il push di un tag vX.Y.Z (es. `npm run release -- 0.1.0`), oppure manualmente.
+# Si avvia SOLO con il push di un tag vX.Y.Z (es. v0.1.2): né i push su main né le pull request creano una release.
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
 
 permissions:
   contents: write
