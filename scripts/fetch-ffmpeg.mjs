@@ -1,8 +1,8 @@
 // Prepara ffmpeg (serve solo per esportare i video MP4) per le piattaforme di destinazione.
-// Uso: node scripts/fetch-ffmpeg.mjs [darwin-arm64 darwin-x64 win32-x64 linux-x64]
+// Uso: node scripts/fetch-ffmpeg.mjs [darwin-arm64 darwin-x64 win32-x64]
 //
 // - macOS: compilato dal sorgente ufficiale, licenza LGPL (scripts/build-ffmpeg-mac.sh)
-// - Windows e Linux: build BtbN, licenza GPL v3, versione fissata e verificata con SHA-256
+// - Windows: build BtbN, licenza GPL v3, versione fissata e verificata con SHA-256
 // Nessuna build con parti "nonfree": non sarebbe ridistribuibile. Vedi src-tauri/licenses/FFMPEG.txt.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -17,7 +17,6 @@ const TARGETS = {
   'darwin-arm64': { triple: 'aarch64-apple-darwin', arch: 'arm64', id: MAC },
   'darwin-x64': { triple: 'x86_64-apple-darwin', arch: 'x86_64', id: MAC },
   'win32-x64': { triple: 'x86_64-pc-windows-msvc', ext: '.exe', pkg: 'ffmpeg-n8.1.3-1018-g945159fc5b-win64-gpl-8.1', arc: '.zip', id: '69f58130894c67902d03a475cc3faec8ed621118f803b32a954d430035762264' },
-  'linux-x64': { triple: 'x86_64-unknown-linux-gnu', pkg: 'ffmpeg-n8.1.3-1018-g945159fc5b-linux64-gpl-8.1', arc: '.tar.xz', id: '3bd3f0fbc19de29dc1ab395ca8539cd4f202d6a95be6a7ff7a8e2ddb966f92da' },
 };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'src-tauri', 'binaries');

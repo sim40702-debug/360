@@ -30,13 +30,6 @@ jobs:
             target2: ''
             rust_targets: x86_64-pc-windows-msvc
             ffmpeg: win32-x64
-          # Ubuntu 22.04: l'AppImage funziona anche sulle distribuzioni più recenti
-          - name: Linux x64
-            os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            target2: ''
-            rust_targets: x86_64-unknown-linux-gnu
-            ffmpeg: linux-x64
     runs-on: ${{ matrix.os }}
     env:
       HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
@@ -60,12 +53,6 @@ jobs:
           key: ${{ matrix.target }}
 
       - run: npm ci
-
-      - name: Librerie di sistema (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev libxdo-dev patchelf file
 
       - name: ffmpeg già compilato (macOS)
         if: runner.os == 'macOS'
@@ -148,7 +135,6 @@ jobs:
 
             **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
             **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
-            **Linux**: `*_amd64.AppImage`, da rendere eseguibile (Proprietà → Permessi) e aprire con un doppio clic.
 
             Progetto indipendente, non affiliato a DJI. Licenze dei componenti inclusi: cartella `licenses` dell'app.
           releaseDraft: true
@@ -172,7 +158,6 @@ jobs:
 
             **macOS**: scarica il file `.dmg` adatto al tuo Mac (`aarch64` = Apple Silicon M1/M2/M3/M4, `x64` = Intel), aprilo e trascina l'app in Applicazioni. Se macOS non la apre: *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque* ([istruzioni](https://github.com/${{ github.repository }}#macos-11-big-sur-o-successivo)).
             **Windows 10/11**: `*_x64-setup.exe` (installer) oppure `*_x64_portable.zip` (versione portabile, nessuna installazione).
-            **Linux**: `*_amd64.AppImage`, da rendere eseguibile (Proprietà → Permessi) e aprire con un doppio clic.
 
             Progetto indipendente, non affiliato a DJI. Licenze dei componenti inclusi: cartella `licenses` dell'app.
           releaseDraft: true

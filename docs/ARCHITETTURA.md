@@ -4,11 +4,11 @@
 
 | Scelta | Motivo |
 |---|---|
-| **Tauri 2 + Rust** (al posto di Electron) | Installer compatti (≈30 MB con ffmpeg incluso, contro >150 MB di un equivalente Electron), uso di RAM ridotto, elaborazione nativa multi-thread delle immagini molto grandi, nessun Chromium incluso. WebView di sistema: WebKit su macOS, WebView2 su Windows, WebKitGTK su Linux. |
+| **Tauri 2 + Rust** (al posto di Electron) | Installer compatti (≈30 MB con ffmpeg incluso, contro >150 MB di un equivalente Electron), uso di RAM ridotto, elaborazione nativa multi-thread delle immagini molto grandi, nessun Chromium incluso. WebView di sistema: WebKit su macOS, WebView2 su Windows. |
 | **React 19 + TypeScript + Vite** | Interfaccia a pagine, tipizzata, build veloce. |
 | **Three.js (WebGL2), visualizzatore proprio** | Controllo completo su tassellatura delle texture (panorami 16K oltre il limite GPU), caricamento progressivo, regolazioni in shader identiche all'esportazione. |
 | **Stitching in Rust puro** (niente OpenCV) | OpenCV renderebbe complessi build e distribuzione multipiattaforma. Il Mini 4 Pro registra un orientamento del gimbal preciso al grado, quindi un modello geometrico guidato dai metadati con raffinamento fotometrico è più robusto del feature matching su cieli e prati uniformi. |
-| **ffmpeg statico come sidecar** | Su macOS build LGPL minima con i codificatori di sistema (VideoToolbox), su Windows e Linux build GPL con x264/x265; mai build `nonfree`, che non sono ridistribuibili; i metadati sferici sono iniettati poi in Rust. |
+| **ffmpeg statico come sidecar** | Su macOS build LGPL minima con i codificatori di sistema (VideoToolbox), su Windows build GPL con x264/x265; mai build `nonfree`, che non sono ridistribuibili; i metadati sferici sono iniettati poi in Rust. |
 | **SQLite (rusqlite, bundled)** | Libreria locale, nessun servizio esterno. |
 
 ## Struttura

@@ -4,7 +4,7 @@
 
 **Software libero e open source** (licenza MIT): gratuito per tutti, codice completo in questo repository. **[⬇ Scarica l'ultima versione](https://github.com/sim40702-debug/360/releases/latest)**
 
-Applicazione desktop per **macOS**, **Windows** e **Linux** per importare, assemblare, esplorare ed esportare fotografie panoramiche sferiche 360°. Compatibile con le foto dei droni DJI, provata in particolare con i file di DJI Mini 4 Pro.
+Applicazione desktop per **macOS** e **Windows** per importare, assemblare, esplorare ed esportare fotografie panoramiche sferiche 360°. Compatibile con le foto dei droni DJI, provata in particolare con i file di DJI Mini 4 Pro.
 
 Tutta l'elaborazione avviene **sul tuo computer**: niente account, niente cloud, nessun caricamento e nessuna raccolta di dati. L'app si collega a Internet solo se cerchi gli aggiornamenti su GitHub o accetti gli avvisi di nuova versione. Gli originali non vengono mai modificati.
 
@@ -62,9 +62,6 @@ Da macOS 15 Sequoia in poi il vecchio metodo *tasto destro → Apri* non basta p
 - **SmartScreen** ("Windows ha protetto il PC"): clic su **Ulteriori informazioni → Esegui comunque**. L'avviso sparisce da solo quando l'app è stata scaricata da abbastanza persone.
 - **Microsoft Defender** segnala una minaccia: scarica i file solo dalla [pagina ufficiale delle release](https://github.com/sim40702-debug/360/releases). Puoi verificarli su [VirusTotal](https://www.virustotal.com) e segnalare il falso positivo a Microsoft dalla [pagina di invio file](https://www.microsoft.com/wdsi/filesubmission).
 - Il codice è tutto pubblico e gli installer sono compilati automaticamente da GitHub Actions a partire da questo codice: chiunque può controllare cosa fa l'app.
-
-### Linux (x64)
-- `Sphere Studio_<versione>_amd64.AppImage`: un solo file, senza installazione. Rendilo eseguibile (*Proprietà → Permessi*, oppure `chmod +x`) e aprilo con un doppio clic. Se non parte su Ubuntu recente, installa `libfuse2`.
 
 ### Aggiornamenti da GitHub
 L'app cerca le nuove versioni nelle **Releases** di [github.com/sim40702-debug/360](https://github.com/sim40702-debug/360/releases):
@@ -188,4 +185,4 @@ Segnalazioni e proposte sono benvenute nelle [Issues](https://github.com/sim4070
 ## Licenza
 Sphere Studio è software libero distribuito con licenza **[MIT](LICENSE)**: puoi usarlo, copiarlo, modificarlo e ridistribuirlo liberamente, anche per scopi commerciali, mantenendo l'avviso di copyright.
 
-Componenti di terze parti: Tauri, React, Three.js e altre librerie con licenze libere, elencate in [LIBRERIE.txt](src-tauri/licenses/LIBRERIE.txt). ffmpeg è incluso come programma separato e non modificato: LGPL su macOS, GPL v3 su Windows e Linux, con i riferimenti ai sorgenti in [FFMPEG.txt](src-tauri/licenses/FFMPEG.txt). Tutti i testi sono anche nella cartella `licenses` dell'app.
+Componenti di terze parti: Tauri, React, Three.js e altre librerie con licenze libere, elencate in [LIBRERIE.txt](src-tauri/licenses/LIBRERIE.txt). ffmpeg è incluso come programma separato e non modificato: LGPL su macOS, GPL v3 su Windows, con i riferimenti ai sorgenti in [FFMPEG.txt](src-tauri/licenses/FFMPEG.txt). Tutti i testi sono anche nella cartella `licenses` dell'app.

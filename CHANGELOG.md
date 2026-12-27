@@ -6,7 +6,6 @@ Tutte le modifiche rilevanti di Sphere Studio. Formato basato su [Keep a Changel
 
 ### Aggiunto
 - Notifica quando esce una nuova versione, solo se la accetti al primo avvio o nelle Impostazioni.
-- Versione per Linux (AppImage x64).
 - Testi delle licenze dei componenti inclusi, nella cartella `licenses` dell'app.
 
 ### Modificato

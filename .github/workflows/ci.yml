@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-22.04]
+        os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -34,12 +34,6 @@ jobs:
       - name: Dipendenze npm
         run: npm ci
 
-      - name: Librerie di sistema (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev libxdo-dev patchelf file
-
       - name: ffmpeg già compilato (macOS)
         if: runner.os == 'macOS'
         uses: actions/cache@v4
@@ -52,7 +46,6 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Windows) node scripts/fetch-ffmpeg.mjs win32-x64 ;;
-            Linux)   node scripts/fetch-ffmpeg.mjs linux-x64 ;;
             *)       node scripts/fetch-ffmpeg.mjs darwin-arm64 ;;
           esac
 
@@ -74,7 +67,6 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Windows) B=nsis ;;
-            Linux)   B=appimage ;;
             *)       B=app ;;
           esac
           npx tauri build --bundles "$B" --config '{"bundle":{"createUpdaterArtifacts":false}}'

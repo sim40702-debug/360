@@ -33,8 +33,7 @@
     "targets": [
       "app",
       "dmg",
-      "nsis",
-      "appimage"
+      "nsis"
     ],
     "category": "Photography",
     "shortDescription": "Panorami 360° da drone",
