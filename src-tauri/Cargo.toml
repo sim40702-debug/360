@@ -1,6 +1,6 @@
 [package]
 name = "sphere-studio-app"
-version = "0.1.0"
+version = "0.1.1"
 description = "Sphere Studio - panorami 360° per droni DJI"
 authors = ["Sphere Studio"]
 license = "MIT"
